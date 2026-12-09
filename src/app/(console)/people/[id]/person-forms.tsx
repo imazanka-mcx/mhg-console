@@ -59,7 +59,7 @@ export function ProfileForm({ personId, name, email }: { personId: string; name:
         <div>
           <label className={LABEL} htmlFor="p-email">Email</label>
           <input id="p-email" name="email" type="email" defaultValue={email} required className={INPUT} />
-          <p className="mt-1 text-xs text-slate-400">Their sign-in name in the console, Inspire and InspiredREV.</p>
+          <p className="mt-1 text-xs text-slate-500">Their sign-in name in the console, Inspire and InspiredREV.</p>
         </div>
       </div>
       <div className="mt-4">
@@ -96,7 +96,7 @@ export function ChangeGrant({
     <form action={action} className="mt-3 rounded border border-slate-200 bg-slate-50 p-4">
       <input type="hidden" name="grantId" value={grantId} />
       <input type="hidden" name="personId" value={personId} />
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-slate-600">
         Closes this grant and opens the replacement in one step. The old one stays on the record.
       </p>
       <GrantFields roles={roles} groups={groups} initial={initial} idPrefix={`g-${grantId}-`} />
@@ -106,7 +106,7 @@ export function ChangeGrant({
       </div>
       <div className="mt-4 flex gap-3">
         <Submit label="Change access" busy="Changing…" />
-        <button type="button" onClick={() => setOpen(false)} className="text-sm text-slate-500 hover:underline">
+        <button type="button" onClick={() => setOpen(false)} className="text-sm text-slate-600 hover:underline">
           Cancel
         </button>
       </div>
@@ -133,14 +133,14 @@ export function StatusForm({ personId, status, isSelf }: { personId: string; sta
   return (
     <div className="rounded-lg bg-white p-5 shadow-sm">
       <h2 className="text-sm font-semibold text-slate-900">Status</h2>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-slate-600">
         Suspend freezes access everywhere and keeps every grant. Offboard closes every grant; coming back later is a
         new grant from Grant access.
       </p>
       {isSelf ? (
-        <p className="mt-3 text-sm text-slate-400">You can’t change your own status.</p>
+        <p className="mt-3 text-sm text-slate-500">You can’t change your own status.</p>
       ) : changes.length === 0 ? (
-        <p className="mt-3 text-sm text-slate-400">
+        <p className="mt-3 text-sm text-slate-500">
           Offboarded. To bring them back, grant access again with this email on People.
         </p>
       ) : (
@@ -178,13 +178,13 @@ export function ResetPasswordForm({ personId, disabled }: { personId: string; di
   return (
     <form action={action} className="rounded-lg bg-white p-5 shadow-sm">
       <h2 className="text-sm font-semibold text-slate-900">Password</h2>
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-slate-600">
         Issues a one-time password that replaces theirs in the console, Inspire and InspiredREV.
       </p>
       <input type="hidden" name="personId" value={personId} />
       <div className="mt-3">
         {disabled ? (
-          <p className="text-sm text-slate-400">Offboarded — nothing to reset.</p>
+          <p className="text-sm text-slate-500">Offboarded — nothing to reset.</p>
         ) : (
           <Submit label="Reset password" busy="Resetting…" tone="plain" />
         )}

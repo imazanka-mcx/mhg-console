@@ -17,7 +17,7 @@ export const dynamic = 'force-dynamic';
 const STATUS_STYLE: Record<string, string> = {
   pipeline: 'bg-warning-50 text-warning-700 ring-warning-200',
   active: 'bg-success-50 text-success-700 ring-success-200',
-  retired: 'bg-slate-100 text-slate-500 ring-slate-200',
+  retired: 'bg-slate-100 text-slate-600 ring-slate-200',
 };
 
 export default async function GroupPage({ params }: { params: { id: string } }) {
@@ -43,14 +43,14 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
 
   return (
     <div className="max-w-4xl">
-      <Link href="/groups" className="text-xs text-slate-400 hover:underline">
+      <Link href="/groups" className="text-xs text-slate-500 hover:underline">
         ← Groups
       </Link>
 
       <div className="mt-2 flex items-end justify-between">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">{group.name}</h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-slate-600">
             <span className="font-mono text-xs">{group.id}</span> ·{' '}
             {GROUP_KIND_LABELS[group.kind as GroupKind]} · {group.membershipMode}
             {group.archivedAt ? ' · archived' : ''}
@@ -77,7 +77,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
           ) : (
             <p className="mt-1 text-sm text-slate-600">{ruleText}</p>
           )}
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-slate-500">
             Last synced{' '}
             {group.syncedAt ? group.syncedAt.toISOString().replace('T', ' ').slice(0, 16) : 'never'}.
             Membership materializes into rows rather than being evaluated on read, so who is in this
@@ -90,7 +90,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
       <div className="mt-6 rounded-lg bg-white p-5 shadow-sm">
         <div className="flex items-baseline justify-between">
           <h2 className="text-sm font-semibold text-slate-900">
-            Properties <span className="font-normal text-slate-400">({group.members.length})</span>
+            Properties <span className="font-normal text-slate-500">({group.members.length})</span>
           </h2>
           {grants.length > 0 ? (
             <span className="text-xs text-warning-700">
@@ -112,7 +112,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
                 {m.property.status}
               </span>
               <span className="flex-1 truncate text-slate-700">{m.property.name}</span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500">
                 {m.property.city}, {m.property.state}
               </span>
               {canManage && !isRule ? (
@@ -121,7 +121,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
             </li>
           ))}
           {group.members.length === 0 ? (
-            <li className="py-3 text-sm text-slate-400">
+            <li className="py-3 text-sm text-slate-500">
               {isRule ? 'Nothing matches the rule.' : 'Empty. Grants on this group reach nothing.'}
             </li>
           ) : null}
@@ -129,7 +129,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
 
         {canManage && !isRule ? <AddMemberForm groupId={group.id} /> : null}
         {isRule ? (
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-slate-500">
             Rule-backed membership is not edited by hand — change the rule, or make a manual group.
           </p>
         ) : null}
@@ -137,7 +137,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
 
       <div className="mt-6 rounded-lg bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-slate-900">Who this group grants</h2>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-600">
           Live grants held at this group. Each one reaches every property above — which is why
           adding one here is an access change even though no grant was touched.
         </p>
@@ -145,24 +145,24 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
           {grants.map((g) => (
             <li key={g.id} className="flex items-baseline gap-3 text-sm">
               <span className="font-medium text-slate-800">{g.person.name}</span>
-              <span className="text-xs text-slate-500">{g.person.email}</span>
-              <span className="text-xs text-slate-500">
+              <span className="text-xs text-slate-600">{g.person.email}</span>
+              <span className="text-xs text-slate-600">
                 {g.role.name} · v{g.roleVersion}
               </span>
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-500">
                 since {g.effectiveFrom.toISOString().slice(0, 10)}
               </span>
             </li>
           ))}
           {grants.length === 0 ? (
-            <li className="text-sm text-slate-400">
+            <li className="text-sm text-slate-500">
               Nobody yet. Grant it from <Link href="/people" className="hover:underline">People</Link>{' '}
               at <span className="font-mono text-xs">group</span> scope, pointing at{' '}
               <span className="font-mono text-xs">{group.id}</span>.
             </li>
           ) : null}
         </ul>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-slate-500">
           No grant here can carry A/R or folio authority: those permissions are capped at property,
           and a group is above property however few hotels are in it.
         </p>

@@ -86,7 +86,7 @@ function ProvisionForm({
           <h2 id="new-user-title" className="text-sm font-semibold text-slate-900">
             Grant access
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-600">
             An existing person gets another grant. A new one is created and invited.
           </p>
         </div>
@@ -94,7 +94,7 @@ function ProvisionForm({
           type="button"
           onClick={onClose}
           aria-label="Close"
-          className="-mr-2 -mt-1 rounded px-2 text-lg leading-none text-slate-400 hover:text-slate-700"
+          className="-mr-2 -mt-1 rounded px-2 text-lg leading-none text-slate-500 hover:text-slate-700"
         >
           ×
         </button>
@@ -131,7 +131,7 @@ function ProvisionForm({
               placeholder="Joining corporate as registrar"
               className={INPUT}
             />
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Recorded against the grant. This is the audit trail.
             </p>
           </div>

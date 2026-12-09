@@ -14,7 +14,7 @@ const STATUS_STYLE: Record<string, string> = {
   invited: 'bg-warning-50 text-warning-700 ring-warning-200',
   active: 'bg-success-50 text-success-700 ring-success-200',
   suspended: 'bg-danger-50 text-danger-700 ring-danger-200',
-  offboarded: 'bg-slate-100 text-slate-500 ring-slate-200',
+  offboarded: 'bg-slate-100 text-slate-600 ring-slate-200',
 };
 
 export default async function PeoplePage() {
@@ -73,9 +73,9 @@ export default async function PeoplePage() {
       <div className="flex items-start justify-between gap-6">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">People</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            One identity per person, for life. Access is a grant on top of it — so moving between
-            properties, or coming back later, is a new grant rather than a new account.
+          <p className="mt-1 text-sm text-slate-600">
+            One account per person, for good. Moving to another property or coming back later adds a
+            grant, not a new account.
           </p>
         </div>
         {canManage ? <ProvisionForms roles={ROLES} groups={groups} /> : null}
@@ -84,10 +84,10 @@ export default async function PeoplePage() {
       {sections.map(({ title, blurb, list }) => (
         <section key={title} className="mt-8">
           <div className="flex items-baseline justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">{title}</h2>
-            <span className="text-xs text-slate-400">{list.length}</span>
+            <h2 className="text-sm font-semibold text-slate-600">{title}</h2>
+            <span className="text-xs text-slate-500">{list.length}</span>
           </div>
-          <p className="mt-1 text-xs text-slate-400">{blurb}</p>
+          <p className="mt-1 text-xs text-slate-500">{blurb}</p>
           <div className="mt-3 space-y-4">
         {list.map((p) => {
           const live = p.grants.filter((g) => g.effectiveTo === null);
@@ -99,7 +99,7 @@ export default async function PeoplePage() {
                   <Link href={`/people/${p.id}`} className="text-sm font-medium text-slate-900 hover:text-brand-600 hover:underline">
                     {p.name}
                   </Link>
-                  <span className="ml-2 text-sm text-slate-500">{p.email}</span>
+                  <span className="ml-2 text-sm text-slate-600">{p.email}</span>
                 </div>
                 <span
                   className={`rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset ${
@@ -120,11 +120,11 @@ export default async function PeoplePage() {
                 {live.map((g) => (
                   <li key={g.id} className="flex items-baseline gap-3 text-sm">
                     <span className="font-medium text-slate-800">{g.role.name}</span>
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-600">
                       {g.scope}
                       {g.scopeRef ? ` · ${g.scopeRef}` : ''} · v{g.roleVersion}
                     </span>
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-slate-500">
                       since {g.effectiveFrom.toISOString().slice(0, 10)}
                       {g.grantedBy ? ` · by ${g.grantedBy.name}` : ' · sunrise'}
                     </span>
@@ -132,22 +132,22 @@ export default async function PeoplePage() {
                   </li>
                 ))}
                 {live.length === 0 ? (
-                  <li className="text-sm text-slate-400">No live access.</li>
+                  <li className="text-sm text-slate-500">No live access.</li>
                 ) : null}
               </ul>
 
               {live.length > 0 ? (
-                <p className="mt-2 text-xs text-slate-400">{live[0]?.reason}</p>
+                <p className="mt-2 text-xs text-slate-500">{live[0]?.reason}</p>
               ) : null}
 
               {closed.length > 0 ? (
                 <details className="mt-3">
-                  <summary className="cursor-pointer text-xs text-slate-400">
+                  <summary className="cursor-pointer text-xs text-slate-500">
                     {closed.length} closed grant{closed.length === 1 ? '' : 's'}
                   </summary>
                   <ul className="mt-2 space-y-1">
                     {closed.map((g) => (
-                      <li key={g.id} className="text-xs text-slate-400">
+                      <li key={g.id} className="text-xs text-slate-500">
                         {g.role.name} · {g.scope}
                         {g.scopeRef ? ` · ${g.scopeRef}` : ''} ·{' '}
                         {g.effectiveFrom.toISOString().slice(0, 10)} →{' '}
@@ -161,11 +161,11 @@ export default async function PeoplePage() {
           );
         })}
           </div>
-          {list.length === 0 ? <p className="mt-3 text-sm text-slate-400">Nobody yet.</p> : null}
+          {list.length === 0 ? <p className="mt-3 text-sm text-slate-500">Nobody yet.</p> : null}
         </section>
       ))}
 
-      <p className="mt-6 text-xs text-slate-400">
+      <p className="mt-6 text-xs text-slate-500">
         Nothing is deleted. Closing a grant sets its end date and leaves the row, so who had access
         on any given day stays answerable.
       </p>

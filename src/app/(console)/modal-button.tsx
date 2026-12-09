@@ -66,13 +66,13 @@ export function ModalHeader({
         <h2 id={id} className="text-sm font-semibold text-slate-900">
           {title}
         </h2>
-        {children ? <p className="mt-1 text-xs text-slate-500">{children}</p> : null}
+        {children ? <p className="mt-1 text-xs text-slate-600">{children}</p> : null}
       </div>
       <button
         type="button"
         onClick={onClose}
         aria-label="Close"
-        className="-mr-2 -mt-1 rounded px-2 text-lg leading-none text-slate-400 hover:text-slate-700"
+        className="-mr-2 -mt-1 rounded px-2 text-lg leading-none text-slate-500 hover:text-slate-700"
       >
         ×
       </button>

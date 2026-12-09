@@ -10,7 +10,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="text-xs text-slate-400 underline-offset-2 hover:text-danger-600 hover:underline disabled:opacity-50"
+      className="text-xs text-slate-500 underline-offset-2 hover:text-danger-600 hover:underline disabled:opacity-50"
     >
       {pending ? 'Closing…' : 'Close'}
     </button>

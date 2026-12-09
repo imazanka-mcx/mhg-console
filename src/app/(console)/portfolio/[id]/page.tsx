@@ -36,19 +36,19 @@ export const dynamic = 'force-dynamic';
 const STATUS_STYLE: Record<string, string> = {
   pipeline: 'bg-warning-50 text-warning-700 ring-warning-200',
   active: 'bg-success-50 text-success-700 ring-success-200',
-  retired: 'bg-slate-100 text-slate-500 ring-slate-200',
+  retired: 'bg-slate-100 text-slate-600 ring-slate-200',
 };
 
 const STATE_STYLE: Record<string, string> = {
   current: 'text-success-700',
   behind: 'text-warning-700',
-  never: 'text-slate-400',
+  never: 'text-slate-500',
 };
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-4 border-b border-slate-100 py-2 text-sm last:border-0">
-      <dt className="w-40 shrink-0 text-slate-400">{label}</dt>
+      <dt className="w-40 shrink-0 text-slate-500">{label}</dt>
       <dd className="text-slate-700">{children}</dd>
     </div>
   );
@@ -58,7 +58,7 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
   return (
     <section className="rounded-lg bg-white p-5 shadow-sm">
       <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-      {note ? <p className="mt-1 text-xs text-slate-500">{note}</p> : null}
+      {note ? <p className="mt-1 text-xs text-slate-600">{note}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -78,7 +78,7 @@ function Findings({ findings }: { findings: Finding[] }) {
 }
 
 function Muted({ children }: { children: React.ReactNode }) {
-  return <span className="text-slate-400">{children}</span>;
+  return <span className="text-slate-500">{children}</span>;
 }
 
 function term(from: string, to: string): string {
@@ -136,7 +136,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
               {status}
             </span>
           </div>
-          <p className="mt-1 text-sm text-slate-500">{property.name}</p>
+          <p className="mt-1 text-sm text-slate-600">{property.name}</p>
         </div>
         <Link href="/portfolio" className="text-sm text-brand-600 hover:underline">
           ← Portfolio
@@ -149,18 +149,18 @@ export default async function PropertyPage({ params }: { params: { id: string } 
         </div>
       ) : null}
 
-      <Panel title="Identity" note="What the shell carries. The property ID is what consumers key on — never the code (G1).">
+      <Panel title="Identity" note="What the shell carries. The property ID is what consumers key on — never the code.">
         <dl>
           <Fact label="Property ID">
             <span className="font-mono text-xs">{property.id}</span>
           </Fact>
           <Fact label="Brand">
             <span className="font-mono">{property.brandCode}</span> {property.brandName}{' '}
-            <span className="text-slate-400">({property.chainCode})</span>
+            <span className="text-slate-500">({property.chainCode})</span>
           </Fact>
           <Fact label="Market">
             <span className="font-mono">{property.marketCode}</span>{' '}
-            <span className="text-slate-400">via {claim?.source ?? 'unknown'}</span> · {property.city}, {property.state}
+            <span className="text-slate-500">via {claim?.source ?? 'unknown'}</span> · {property.city}, {property.state}
             {property.submarket ? ` · ${property.submarket}` : ''}
           </Fact>
           <Fact label="Code issued">{property.effectiveDate}</Fact>
@@ -172,7 +172,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
           {property.franchisorCode ? (
             <Fact label="Franchisor ref">
               <span className="font-mono">{property.franchisorCode}</span>{' '}
-              <span className="text-slate-400">cross-reference only (G5)</span>
+              <span className="text-slate-500">cross-reference only</span>
             </Fact>
           ) : null}
           <Fact label="Groups">
@@ -185,7 +185,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
                     </Link>
                   </span>
                 ))
-              : <span className="text-slate-400">none</span>}
+              : <span className="text-slate-500">none</span>}
           </Fact>
         </dl>
       </Panel>
@@ -198,7 +198,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
         >
           <div className="grid gap-6 lg:grid-cols-2">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Ownership</h3>
+              <h3 className="text-xs font-semibold text-slate-500">Ownership</h3>
               {ownership ? (
                 <dl className="mt-2">
                   <Fact label="Ownership group">
@@ -220,7 +220,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
                   ) : null}
                 </dl>
               ) : (
-                <p className="mt-2 text-sm text-slate-500">No ownership group assigned.</p>
+                <p className="mt-2 text-sm text-slate-600">No ownership group assigned.</p>
               )}
               {canControl ? (
                 <>
@@ -244,7 +244,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
             </div>
 
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-400">Management</h3>
+              <h3 className="text-xs font-semibold text-slate-500">Management</h3>
               {management ? (
                 <dl className="mt-2">
                   <Fact label="Management company">
@@ -275,7 +275,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
                   ) : null}
                 </dl>
               ) : (
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="mt-2 text-sm text-slate-600">
                   No management company assigned{ownership ? '.' : ' — assign the owner first; the manager is checked against it.'}
                 </p>
               )}
@@ -309,8 +309,8 @@ export default async function PropertyPage({ params }: { params: { id: string } 
 
           {control.ownershipHistory.length || control.managementHistory.length ? (
             <details className="mt-4">
-              <summary className="cursor-pointer text-xs text-slate-400">Earlier owners and managers</summary>
-              <ul className="mt-2 space-y-1 text-xs text-slate-500">
+              <summary className="cursor-pointer text-xs text-slate-500">Earlier owners and managers</summary>
+              <ul className="mt-2 space-y-1 text-xs text-slate-600">
                 {control.ownershipHistory.map((h) => (
                   <li key={h.id}>
                     owner · {h.organization.name} · {h.effectiveFrom} → {h.effectiveTo} · <Muted>{h.reason}</Muted>
@@ -341,7 +341,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
           {held.has('property.status') ? (
             <LifecycleForm propertyId={property.id} code={property.code} moves={moves} />
           ) : (
-            <p className="text-sm text-slate-500">You can view this lifecycle but not move it.</p>
+            <p className="text-sm text-slate-600">You can view this lifecycle but not move it.</p>
           )}
         </Panel>
 
@@ -415,7 +415,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
         note={`Who mirrors this property, and whether they have its latest shell (v${property.shellVersion}). The console is never on their critical path — a consumer that is behind keeps running from its own copy.`}
       >
         {provisioning.length === 0 ? (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-600">
             No consumers registered yet. <span className="font-mono text-xs">npm run shell -- subscribe --name inspire …</span>
           </p>
         ) : (
@@ -427,7 +427,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
                   <td className={`py-2 pr-4 ${STATE_STYLE[row.state] ?? ''}`}>
                     {row.active ? row.state : 'paused'}
                   </td>
-                  <td className="py-2 text-xs text-slate-400">
+                  <td className="py-2 text-xs text-slate-500">
                     {row.lastError ? <span className="text-danger-600">{row.lastError}</span> : null}
                     {!row.lastError && row.lastDeliveredAt ? `last delivered ${row.lastDeliveredAt.toISOString().slice(0, 16).replace('T', ' ')} UTC` : null}
                   </td>
@@ -441,7 +441,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
             <a href={standUp} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-600 hover:underline">
               Stand up in Inspire ↗
             </a>
-            <span className="ml-2 text-xs text-slate-400">
+            <span className="ml-2 text-xs text-slate-500">
               Builds the hotel&apos;s PMS there — opening date, taxes, starter pack. Inspire says so if it is already stood up.
             </span>
           </p>
@@ -458,19 +458,19 @@ export default async function PropertyPage({ params }: { params: { id: string } 
           {property.codes.map((c) => (
             <li key={c.code} className="flex gap-3">
               <span className="font-mono font-semibold text-slate-800">{c.code}</span>
-              <span className="text-slate-500">{c.status}</span>
-              <span className="text-slate-400">issued {c.effectiveDate}</span>
+              <span className="text-slate-600">{c.status}</span>
+              <span className="text-slate-500">issued {c.effectiveDate}</span>
             </li>
           ))}
         </ul>
         {events.length ? (
-          <ul className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
+          <ul className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
             {events.map((e) => (
               <li key={e.seq} className="flex gap-3">
-                <span className="w-12 font-mono text-slate-400">#{e.seq}</span>
+                <span className="w-12 font-mono text-slate-500">#{e.seq}</span>
                 <span className="w-10">v{e.shellVersion}</span>
                 <span className="w-16">{e.reason}</span>
-                <span className="text-slate-400">{e.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC</span>
+                <span className="text-slate-500">{e.createdAt.toISOString().slice(0, 16).replace('T', ' ')} UTC</span>
               </li>
             ))}
           </ul>

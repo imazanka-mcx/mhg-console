@@ -13,7 +13,7 @@ function Panel({ title, note, children }: { title: string; note?: string; childr
   return (
     <section className="rounded-lg bg-white p-5 shadow-sm">
       <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-      {note ? <p className="mt-1 text-xs text-slate-500">{note}</p> : null}
+      {note ? <p className="mt-1 text-xs text-slate-600">{note}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
   );
@@ -44,9 +44,9 @@ export default async function OrganizationPage({ params }: { params: { id: strin
             <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-inset ring-slate-200">
               {ORG_KIND_LABELS[kind]}
             </span>
-            {org.archivedAt ? <span className="text-xs text-slate-400">archived</span> : null}
+            {org.archivedAt ? <span className="text-xs text-slate-500">archived</span> : null}
           </div>
-          <p className="mt-1 font-mono text-xs text-slate-400">{org.id}</p>
+          <p className="mt-1 font-mono text-xs text-slate-500">{org.id}</p>
         </div>
         <Link href="/organizations" className="text-sm text-brand-600 hover:underline">
           ← Organizations
@@ -97,8 +97,8 @@ export default async function OrganizationPage({ params }: { params: { id: strin
             {principals.map((p) => (
               <li key={p.id} className="flex items-center gap-3">
                 <span className="text-slate-800">{p.name}</span>
-                <span className="text-xs text-slate-400">{p.email}</span>
-                {p.title ? <span className="text-xs text-slate-500">{p.title}</span> : null}
+                <span className="text-xs text-slate-500">{p.email}</span>
+                {p.title ? <span className="text-xs text-slate-600">{p.title}</span> : null}
                 {canManage ? <RemovePrincipalButton orgId={org.id} principalId={p.id} /> : null}
               </li>
             ))}
@@ -107,7 +107,7 @@ export default async function OrganizationPage({ params }: { params: { id: strin
           <p className="text-sm text-warning-700">None recorded — the management rule has nothing to compare.</p>
         )}
         {former.length ? (
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-slate-500">
             Former: {former.map((p) => `${p.name} (removed ${p.removedAt!.toISOString().slice(0, 10)})`).join(', ')}
           </p>
         ) : null}
@@ -123,17 +123,17 @@ export default async function OrganizationPage({ params }: { params: { id: strin
                   {a.property.code}
                 </Link>
                 <span className="text-slate-600">{a.property.name}</span>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   {a.property.status} · since {a.effectiveFrom}
                 </span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-slate-500">None right now.</p>
+          <p className="text-sm text-slate-600">None right now.</p>
         )}
         {past.length ? (
-          <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-500">
+          <ul className="mt-3 space-y-1 border-t border-slate-100 pt-3 text-xs text-slate-600">
             {past.map((a) => (
               <li key={a.id}>
                 <span className="font-mono">{a.property.code}</span> · {a.effectiveFrom} → {a.effectiveTo}

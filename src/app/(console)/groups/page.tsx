@@ -29,10 +29,9 @@ export default async function GroupsPage() {
       <div className="flex items-start justify-between gap-6">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Groups</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            The above-property axis, held as membership rather than schema. Scope stays{' '}
-            <span className="font-mono text-xs">portfolio · group · property</span> permanently, so a
-            new way of slicing the portfolio is a row here and never a migration.
+          <p className="mt-1 text-sm text-slate-600">
+            Regions, clusters and other sets of properties. Grant someone a group and they reach every
+            property in it.
           </p>
         </div>
         {canManage ? <NewGroupButton /> : null}
@@ -41,7 +40,7 @@ export default async function GroupsPage() {
       {live.length === 0 ? (
         <div className="mt-8 rounded-lg border border-dashed border-slate-300 bg-white p-12 text-center">
           <p className="text-sm font-medium text-slate-700">No groups yet.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
             Until there is one, the <span className="font-mono text-xs">group</span> scope resolves
             but has nothing to point at — which is why a Regional DOO can currently be given either
             one hotel or all of them.
@@ -50,7 +49,7 @@ export default async function GroupsPage() {
       ) : (
         <table className="mt-8 w-full border-separate border-spacing-0 text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
+            <tr className="text-left text-xs text-slate-500">
               <th className="border-b border-slate-200 py-2 pr-4 font-medium">Group</th>
               <th className="border-b border-slate-200 py-2 pr-4 font-medium">Kind</th>
               <th className="border-b border-slate-200 py-2 pr-4 font-medium">Membership</th>
@@ -66,7 +65,7 @@ export default async function GroupsPage() {
                     {g.name}
                   </Link>
                   {g.description ? (
-                    <div className="max-w-sm text-xs text-slate-400">{g.description}</div>
+                    <div className="max-w-sm text-xs text-slate-500">{g.description}</div>
                   ) : null}
                 </td>
                 <td className="border-b border-slate-100 py-2.5 pr-4">
@@ -81,7 +80,7 @@ export default async function GroupsPage() {
                 <td className="border-b border-slate-100 py-2.5 pr-4 text-slate-600">
                   {g.membershipMode}
                   {g.membershipMode === 'rule' ? (
-                    <div className="text-xs text-slate-400">
+                    <div className="text-xs text-slate-500">
                       {g.syncedAt ? `synced ${g.syncedAt.toISOString().slice(0, 10)}` : 'never synced'}
                     </div>
                   ) : null}
@@ -89,7 +88,7 @@ export default async function GroupsPage() {
                 <td className="border-b border-slate-100 py-2.5 pr-4 text-slate-700">
                   {g._count.members}
                 </td>
-                <td className="border-b border-slate-100 py-2.5 font-mono text-xs text-slate-400">
+                <td className="border-b border-slate-100 py-2.5 font-mono text-xs text-slate-500">
                   {g.id}
                 </td>
               </tr>
@@ -100,12 +99,12 @@ export default async function GroupsPage() {
 
       {archived.length > 0 ? (
         <details className="mt-6">
-          <summary className="cursor-pointer text-xs text-slate-400">
+          <summary className="cursor-pointer text-xs text-slate-500">
             {archived.length} archived
           </summary>
           <ul className="mt-2 space-y-1">
             {archived.map((g) => (
-              <li key={g.id} className="text-xs text-slate-400">
+              <li key={g.id} className="text-xs text-slate-500">
                 <Link href={`/groups/${g.id}`} className="hover:underline">
                   {g.name}
                 </Link>{' '}
@@ -116,9 +115,8 @@ export default async function GroupsPage() {
         </details>
       ) : null}
 
-      <p className="mt-6 text-xs text-slate-400">
-        A group grant carries no property-capped permission, whatever its size — a one-property
-        group is still a set, and cardinality is not the test (docs/29 §3).
+      <p className="mt-6 text-xs text-slate-500">
+        Permissions limited to a single property can&apos;t be granted through a group, even a group of one.
       </p>
     </div>
   );
