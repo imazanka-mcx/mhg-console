@@ -13,7 +13,7 @@ import {
 } from './actions.ts';
 import { COMMON_TIMEZONES } from '../../../../setup.ts';
 
-const LABEL = 'mb-1 block text-xs font-medium text-slate-500';
+const LABEL = 'mb-1 block text-xs font-medium text-slate-600';
 const INPUT =
   'w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
 
@@ -36,7 +36,7 @@ function Trace({ steps }: { steps: { rule: string; detail: string }[] }) {
     <dl className="mt-3 space-y-1">
       {steps.map((s, i) => (
         <div key={`${s.rule}-${i}`} className="flex gap-3 text-xs">
-          <dt className="w-10 shrink-0 font-mono font-semibold text-slate-500">{s.rule}</dt>
+          <dt className="w-10 shrink-0 font-mono font-semibold text-slate-600">{s.rule}</dt>
           <dd className="text-slate-600">{s.detail}</dd>
         </div>
       ))}
@@ -106,7 +106,7 @@ function NewPropertyForm({
             Property name
           </label>
           <input id="name" name="name" maxLength={120} autoFocus className={INPUT} />
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Optional — defaults to the brand and city.
           </p>
         </div>
@@ -151,7 +151,7 @@ function NewPropertyForm({
                 </option>
               ))}
             </select>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               The closed brand table (B1). An unlisted flag gets added there first.
             </p>
           </div>
@@ -160,7 +160,7 @@ function NewPropertyForm({
               Submarket
             </label>
             <input id="submarket" name="submarket" maxLength={80} placeholder="East" className={INPUT} />
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-slate-500">
               Only used if the market code is already taken (M5).
             </p>
           </div>
@@ -172,7 +172,7 @@ function NewPropertyForm({
               Franchisor code
             </label>
             <input id="franchisorCode" name="franchisorCode" maxLength={20} className={INPUT} />
-            <p className="mt-1 text-xs text-slate-400">Cross-reference only, never an identifier (G5).</p>
+            <p className="mt-1 text-xs text-slate-500">Cross-reference only, never an identifier.</p>
           </div>
           <div>
             <label className={LABEL} htmlFor="status">
@@ -182,14 +182,14 @@ function NewPropertyForm({
               <option value="pipeline">pipeline — signed, not open</option>
               <option value="active">active — open</option>
             </select>
-            <p className="mt-1 text-xs text-slate-400">
-              A code is issued at LOI, not at opening (G6).
+            <p className="mt-1 text-xs text-slate-500">
+              A code is issued at LOI, not at opening.
             </p>
           </div>
         </div>
 
         <div className="border-t border-slate-100 pt-5">
-          <p className="mb-3 text-xs text-slate-500">
+          <p className="mb-3 text-xs text-slate-600">
             What Inspire and InspiredREV need to stand the hotel up. These do not affect the code;
             they travel with it on the shell stream, and can be edited later.
           </p>
@@ -226,14 +226,14 @@ function NewPropertyForm({
               {errors['expectedOpenDate'] ? (
                 <p className="mt-1 text-xs text-danger-600">{errors['expectedOpenDate']}</p>
               ) : (
-                <p className="mt-1 text-xs text-slate-400">Blank if not yet known.</p>
+                <p className="mt-1 text-xs text-slate-500">Blank if not yet known.</p>
               )}
             </div>
           </div>
         </div>
 
         <div className="flex items-center justify-end gap-3 pt-1">
-          <span className="mr-auto text-xs text-slate-400">Reads the registry. Writes nothing.</span>
+          <span className="mr-auto text-xs text-slate-500">Reads the registry. Writes nothing.</span>
           <button type="button" onClick={onClose} className={SECONDARY}>
             Cancel
           </button>
@@ -258,10 +258,10 @@ function NewPropertyForm({
             <span className="font-mono text-3xl font-semibold tracking-tight text-slate-900">
               {proposal.code}
             </span>
-            <span className="text-xs text-slate-400">nothing has been written yet</span>
+            <span className="text-xs text-slate-500">nothing has been written yet</span>
           </div>
 
-          <p className="mt-4 text-xs font-medium uppercase tracking-wide text-slate-400">
+          <p className="mt-4 text-xs font-medium text-slate-500">
             How it got there
           </p>
           <Trace steps={proposal.trace} />
@@ -274,7 +274,7 @@ function NewPropertyForm({
             )}
             <p className="mb-3 text-sm text-slate-600">
               Claiming is permanent. A retired code is never reissued, and this market code binds
-              to this place for good (G3, M7).
+              to this place for good.
             </p>
             <Submit variant="primary">Claim {proposal.code}</Submit>
           </form>

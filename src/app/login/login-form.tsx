@@ -20,26 +20,26 @@ function Submit() {
 export function LoginForm() {
   const [state, action] = useFormState<LoginState, FormData>(signInAction, {});
   const input =
-    'w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
+    'w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
 
   return (
-    <form action={action} className="w-full max-w-sm space-y-4 rounded-lg bg-white p-8 shadow-sm">
-      <div>
-        <div className="text-sm font-semibold text-slate-900">MHG Corporate Console</div>
-        <p className="mt-1 text-xs text-slate-500">
-          Access is granted by someone who already has it. There is no sign-up.
-        </p>
+    <form action={action} className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-8">
+      <div className="pb-2 text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/mhg-wordmark.png" alt="Maz Hotels Group" className="mx-auto h-16 w-auto" />
+        <div className="mt-4 font-display text-base font-medium text-slate-900">Corporate Console</div>
+        <p className="mt-1 text-xs text-slate-600">Access is granted by someone who already has it</p>
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-500" htmlFor="email">
+        <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="email">
           Email
         </label>
         <input id="email" name="email" type="email" autoComplete="username" required className={input} />
       </div>
 
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-500" htmlFor="password">
+        <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="password">
           Password
         </label>
         <input

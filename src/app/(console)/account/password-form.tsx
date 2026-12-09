@@ -25,17 +25,17 @@ export function PasswordForm() {
   return (
     <form action={action} className="mt-6 max-w-md space-y-4 rounded-lg bg-white p-6 shadow-sm">
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-500" htmlFor="current">
+        <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="current">
           Current password
         </label>
         <input id="current" name="current" type="password" required autoComplete="current-password" className={INPUT} />
       </div>
       <div>
-        <label className="mb-1 block text-xs font-medium text-slate-500" htmlFor="next">
+        <label className="mb-1 block text-xs font-medium text-slate-600" htmlFor="next">
           New password
         </label>
         <input id="next" name="next" type="password" required autoComplete="new-password" className={INPUT} />
-        <p className="mt-1 text-xs text-slate-400">At least 12 characters. Length is what matters.</p>
+        <p className="mt-1 text-xs text-slate-500">At least 12 characters. Length is what matters.</p>
       </div>
       {state.error ? <p className="text-sm text-danger-700">{state.error}</p> : null}
       {state.ok ? <p className="text-sm text-success-700">{state.ok}</p> : null}

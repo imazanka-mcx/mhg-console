@@ -16,7 +16,7 @@ import {
   type PropertyActionState,
 } from './actions.ts';
 
-const LABEL = 'mb-1 block text-xs font-medium text-slate-500';
+const LABEL = 'mb-1 block text-xs font-medium text-slate-600';
 const INPUT =
   'w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
 
@@ -54,8 +54,8 @@ export function LifecycleForm({
   const [to, setTo] = useState(moves[0]?.to ?? '');
   if (!moves.length) {
     return (
-      <p className="text-sm text-slate-500">
-        Retired is terminal. The code stays claimed and is never reissued (G3); a returning hotel gets a
+      <p className="text-sm text-slate-600">
+        Retired is terminal. The code stays claimed and is never reissued; a returning hotel gets a
         new one.
       </p>
     );
@@ -68,7 +68,7 @@ export function LifecycleForm({
         {moves.map((m) => (
           <label key={m.to} className="flex items-center gap-2 text-sm text-slate-700">
             <input type="radio" name="to" value={m.to} checked={to === m.to} onChange={() => setTo(m.to)} />
-            <span className="font-mono text-xs text-slate-500">→ {m.to}</span> {m.label}
+            <span className="font-mono text-xs text-slate-600">→ {m.to}</span> {m.label}
           </label>
         ))}
       </div>
@@ -170,7 +170,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 
 function OrgSelect({ name, options, empty }: { name: string; options: Option[]; empty: string }) {
   if (!options.length) {
-    return <p className="text-xs text-slate-500">{empty}</p>;
+    return <p className="text-xs text-slate-600">{empty}</p>;
   }
   return (
     <select id={name} name={name} required className={INPUT} defaultValue="">

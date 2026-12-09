@@ -8,7 +8,7 @@ import { ModalButton, ModalHeader, SECONDARY } from '../modal-button.tsx';
 
 const INPUT =
   'w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
-const LABEL = 'mb-1 block text-xs font-medium text-slate-500';
+const LABEL = 'mb-1 block text-xs font-medium text-slate-600';
 
 const KINDS = [
   { key: 'region', label: 'Region', hint: 'A set somebody drew. Redraw it whenever — no grant is touched.' },
@@ -118,7 +118,7 @@ function CreateGroupForm({ onClose }: { onClose: () => void }) {
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-slate-400">{kindHint}</p>
+          <p className="mt-1 text-xs text-slate-500">{kindHint}</p>
         </div>
       </div>
 
@@ -150,7 +150,7 @@ function CreateGroupForm({ onClose }: { onClose: () => void }) {
               />
               <span>
                 <span className="font-medium">{m === 'manual' ? 'Manual' : 'Rule-backed'}</span>
-                <span className="block text-xs text-slate-400">
+                <span className="block text-xs text-slate-500">
                   {m === 'manual'
                     ? 'You add and remove properties. Change your mind weekly.'
                     : 'Membership follows the portfolio. New matching hotels join on issuance.'}
@@ -163,7 +163,7 @@ function CreateGroupForm({ onClose }: { onClose: () => void }) {
 
       {mode === 'rule' ? (
         <div className="mt-4 rounded border border-slate-200 bg-slate-50 p-4">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-600">
             Values in a box are <span className="font-medium">or</span>; boxes are{' '}
             <span className="font-medium">and</span>. Comma-separated. Leave a box empty to not
             constrain it — but at least one is required, or the group is the whole portfolio.
@@ -184,7 +184,7 @@ function CreateGroupForm({ onClose }: { onClose: () => void }) {
               </div>
             ))}
           </div>
-          <p className="mt-3 text-xs text-slate-400">
+          <p className="mt-3 text-xs text-slate-500">
             Without a status condition, retired codes are excluded — a region that quietly
             accumulates dead hotels stops being a list of places anyone operates.
           </p>
@@ -197,7 +197,7 @@ function CreateGroupForm({ onClose }: { onClose: () => void }) {
         <div className="mt-4 rounded border border-slate-200 bg-white p-4">
           <p className="text-xs font-medium text-slate-700">
             {state.preview.matched.length} of {state.preview.considered} properties match —{' '}
-            <span className="text-slate-500">{state.preview.description}</span>
+            <span className="text-slate-600">{state.preview.description}</span>
           </p>
           <ul className="mt-2 space-y-1">
             {state.preview.matched.map((m) => (

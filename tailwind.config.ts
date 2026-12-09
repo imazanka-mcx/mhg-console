@@ -18,44 +18,96 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* neutral: graphite. Overrides Tailwind's slate on purpose — same
-           lightness relationships, blue bias removed. */
+        /* --- neutral: Linen ----------------------------------------------
+           Brand guide v1.0 §08 "Linen neutral". Still overrides Tailwind's
+           slate on purpose (same reason as before: ~1,400 `slate-*` usages
+           retune here instead of file by file). Graphite is gone; the
+           neutrals are warm now. 0 and 150 are the guide's in-between steps.
+             slate-50  = bg-page      slate-100 = bg-sunken (the Linen)
+             slate-200 = border       slate-500 = border-strong
+             slate-600 = ink-muted    slate-900 = ink */
         slate: {
-          50: '#f8f9fa',
-          100: '#f4f5f6',
-          200: '#e1e3e6',
-          300: '#c9cdd3',
-          400: '#969ca6',
-          500: '#6f7681',
-          600: '#5f6672',
-          700: '#454b55',
-          800: '#2a2e36',
-          900: '#15181c',
-          950: '#0d0f12',
+          0: "#ffffff",
+          50: "#faf6f0",
+          100: "#f4eadc",
+          150: "#efe7db",
+          200: "#e5ddd1",
+          300: "#cfcac2",
+          400: "#a9a49c",
+          500: "#847f78",
+          600: "#67625c",
+          700: "#4e4a43",
+          800: "#36322c",
+          900: "#231f19",
+          950: "#15110c",
         },
 
-        /* application chrome — furniture, not accent */
+        /* --- brand ramps, exactly as the guide names them ----------------
+           Use these for brand surfaces (login, empty states, report covers).
+           `gold` is a FILL: never text on a light ground (1.8:1 on Linen).
+           When gold must be read, use `gold-800` (#715A2F, guide "ink-gold").
+           Never on chips, room cards, alerts or row highlights — gold sits
+           next to `warning` on the wheel and must not read as a status. */
+        teal: {
+          50: "#f1f8f9",
+          100: "#e7eeef",
+          200: "#d3ddde",
+          300: "#b1c1c3",
+          400: "#8da3a5",
+          500: "#6b8689",
+          600: "#4d6d70",
+          700: "#33575a",
+          800: "#1d4549",
+          900: "#0e3134",
+          950: "#021f22",
+        },
+        gold: {
+          50: "#fff7eb",
+          100: "#ffeed1",
+          200: "#ffdea5",
+          300: "#f0cb89",
+          400: "#dfb770",
+          500: "#d2a95e",
+          600: "#af8c4d",
+          700: "#8f723e",
+          800: "#715a2f",
+          900: "#59441c",
+          950: "#432f03",
+        },
+        linen: "#f4eadc",
+
+        /* --- application chrome: the Spruce nav (guide §08 nav-*) -------- */
         nav: {
-          DEFAULT: '#1a1d21',
-          hover: '#23272d',
-          rule: '#31363e',
-          ink: '#ffffff',
-          dim: '#a9afba',
-          accent: '#7fa8ff',
+          DEFAULT: "#0e3134",
+          hover: "#1d4549",
+          rule: "#33575a",
+          ink: "#f4eadc",
+          dim: "#b1c1c3",
+          /* Key Gold — the active-item marker. A fill on dark, so legal. */
+          marker: "#d2a95e",
+          /* Gold as text on the dark nav (guide dark "ink-gold"). */
+          accent: "#dfb770",
         },
 
-        /* interactive only: links, primary buttons, focus */
+        /* --- interactive: Spruce ------------------------------------------
+           Keyed by ROLE, not by the teal ramp's numbers, so the ~400 existing
+           `brand-*` usages land on the guide's tokens without a sweep:
+             brand-600 = bg-brand / ink-brand  #1D4549  (primary button, links)
+             brand-700 = bg-brand-hover        #0E3134
+             brand-500 = focus-ring            #4D6D70
+           i.e. brand-N is NOT teal-N. Primary action is still "one Spruce
+           button per view". */
         brand: {
-          50: '#eef2fe',
-          100: '#dce4fd',
-          200: '#bbcbfb',
-          300: '#90a9f5',
-          400: '#5d80ee',
-          500: '#3866e9',
-          600: '#2b5ce6',
-          700: '#1f45b8',
-          800: '#1a3891',
-          900: '#172e72',
+          50: "#f1f8f9",
+          100: "#e7eeef",
+          200: "#d3ddde",
+          300: "#b1c1c3",
+          400: "#8da3a5",
+          500: "#4d6d70",
+          600: "#1d4549",
+          700: "#0e3134",
+          800: "#0e3134",
+          900: "#021f22",
         },
 
         /* state — never decoration */
@@ -119,6 +171,8 @@ const config: Config = {
         },
       },
       fontFamily: {
+        sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["var(--font-work-sans)", "var(--font-inter)", "ui-sans-serif", "sans-serif"],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
       },
     },

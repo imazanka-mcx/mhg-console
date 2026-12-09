@@ -33,7 +33,7 @@ export const pretty = (k: string) => k.replace(/_/g, ' ');
 
 export const INPUT =
   'w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
-export const LABEL = 'mb-1 block text-xs font-medium text-slate-500';
+export const LABEL = 'mb-1 block text-xs font-medium text-slate-600';
 
 export interface GrantInitial {
   roleKey?: string;
@@ -81,7 +81,7 @@ export function GrantFields({
               </option>
             ))}
           </select>
-          {role ? <p className="mt-1 text-xs text-slate-400">{role.description}</p> : null}
+          {role ? <p className="mt-1 text-xs text-slate-500">{role.description}</p> : null}
         </div>
         <div>
           <label className={LABEL} htmlFor={`${idPrefix}scope`}>
@@ -100,7 +100,7 @@ export function GrantFields({
               </option>
             ))}
           </select>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             {scopes.length === 1
               ? `This role is only assignable at ${scopes[0]}.`
               : 'Narrower is safer — a grant covers everything under its scope.'}
@@ -156,7 +156,7 @@ export function GrantFields({
             defaultValue={effectiveScope === initial.scope ? (initial.scopeRef ?? '') : ''}
             className={`${INPUT} font-mono`}
           />
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Checked against the registry — a grant pointing at nothing looks like access and confers
             none.
           </p>
@@ -187,7 +187,7 @@ export function GrantFields({
                   </option>
                 ))}
               </select>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-500">
                 Covers whatever is in the group today, and whatever is in it tomorrow. Redrawing the
                 group does not touch this grant — that is the point.
               </p>

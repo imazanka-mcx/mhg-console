@@ -29,10 +29,9 @@ export default async function OrganizationsPage() {
       <div className="flex items-start justify-between gap-6">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Organizations</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Ownership groups and management companies. One row each, however many hotels they hold — a
-            property points at them through dated assignments, so a sale or a change of manager is a new
-            row and never an edit.
+          <p className="mt-1 text-sm text-slate-600">
+            Ownership groups and management companies. A sale or a change of manager is recorded as a
+            new dated assignment, so history is kept.
           </p>
         </div>
         {canManage ? <NewOrgButton /> : null}
@@ -41,14 +40,14 @@ export default async function OrganizationsPage() {
       {live.length === 0 ? (
         <div className="mt-8 rounded-lg border border-dashed border-slate-300 bg-white p-12 text-center">
           <p className="text-sm font-medium text-slate-700">No organizations yet.</p>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+          <p className="mx-auto mt-2 max-w-md text-sm text-slate-600">
             Until there is an owner and a registered management company to assign, no pipeline hotel can open.
           </p>
         </div>
       ) : (
         <table className="mt-8 w-full border-separate border-spacing-0 text-sm">
           <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
+            <tr className="text-left text-xs text-slate-500">
               <th className="border-b border-slate-200 py-2 pr-4 font-medium">Organization</th>
               <th className="border-b border-slate-200 py-2 pr-4 font-medium">Kind</th>
               <th className="border-b border-slate-200 py-2 pr-4 font-medium">Registration</th>
@@ -63,7 +62,7 @@ export default async function OrganizationsPage() {
                   <Link href={`/organizations/${o.id}`} className="font-medium text-slate-900 hover:underline">
                     {o.name}
                   </Link>
-                  <div className="font-mono text-xs text-slate-400">{o.id}</div>
+                  <div className="font-mono text-xs text-slate-500">{o.id}</div>
                 </td>
                 <td className="border-b border-slate-100 py-2.5 pr-4">
                   <span className={`inline-block rounded px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset ${KIND_STYLE[o.kind] ?? ''}`}>
@@ -78,7 +77,7 @@ export default async function OrganizationsPage() {
                   ) : o.kind === 'management' ? (
                     <span className="text-danger-700">none — cannot manage</span>
                   ) : (
-                    <span className="text-slate-400">{o.registeredState || '—'}</span>
+                    <span className="text-slate-500">{o.registeredState || '—'}</span>
                   )}
                 </td>
                 <td className="border-b border-slate-100 py-2.5 pr-4 text-slate-700">
@@ -95,10 +94,10 @@ export default async function OrganizationsPage() {
 
       {archived.length > 0 ? (
         <details className="mt-6">
-          <summary className="cursor-pointer text-xs text-slate-400">{archived.length} archived</summary>
+          <summary className="cursor-pointer text-xs text-slate-500">{archived.length} archived</summary>
           <ul className="mt-2 space-y-1">
             {archived.map((o) => (
-              <li key={o.id} className="text-xs text-slate-400">
+              <li key={o.id} className="text-xs text-slate-500">
                 <Link href={`/organizations/${o.id}`} className="hover:underline">
                   {o.name}
                 </Link>{' '}
@@ -109,7 +108,7 @@ export default async function OrganizationsPage() {
         </details>
       ) : null}
 
-      <p className="mt-6 text-xs text-slate-400">
+      <p className="mt-6 text-xs text-slate-500">
         The management rule compares principals by email. Record every principal of both sides — a
         rule with no principals to compare passes, and proves nothing.
       </p>

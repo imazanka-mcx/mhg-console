@@ -51,7 +51,7 @@ export function RemoveMemberButton({ groupId, propertyId }: { groupId: string; p
       <input type="hidden" name="propertyId" value={propertyId} />
       <button
         type="submit"
-        className="text-xs text-slate-400 underline-offset-2 hover:text-danger-600 hover:underline"
+        className="text-xs text-slate-500 underline-offset-2 hover:text-danger-600 hover:underline"
       >
         <Pending idle="Remove" busy="Removing…" />
       </button>
@@ -85,7 +85,7 @@ export function ArchiveButton({ groupId, archived }: { groupId: string; archived
       <input type="hidden" name="archived" value={archived ? 'false' : 'true'} />
       <button
         type="submit"
-        className="text-xs text-slate-400 underline-offset-2 hover:text-slate-700 hover:underline"
+        className="text-xs text-slate-500 underline-offset-2 hover:text-slate-700 hover:underline"
       >
         <Pending idle={archived ? 'Restore' : 'Archive'} busy="Working…" />
       </button>

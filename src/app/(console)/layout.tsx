@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { permissionsAt } from '../../auth/access.ts';
 import { currentActor } from '../../auth/actor.ts';
 import { signOutAction } from '../login/actions.ts';
+import { NavLink } from './nav-link.tsx';
 
 /**
  * Everything inside this group requires a session (docs/01 §2.6).
@@ -34,21 +35,17 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
     <div className="flex min-h-screen">
       <nav className="flex w-56 shrink-0 flex-col bg-nav text-nav-dim">
         <div className="border-b border-nav-rule px-5 py-4">
-          <div className="text-sm font-semibold tracking-wide text-nav-ink">MHG</div>
-          <div className="text-xs text-nav-dim">Corporate Console</div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/mhg-monogram-reverse.png" alt="MHG" className="h-6 w-auto" />
+          <div className="mt-2 text-xs text-nav-dim">Corporate Console</div>
         </div>
 
         <ul className="flex-1 space-y-0.5 p-2">
           {SECTIONS.map((s) => {
             const built = s.needs !== null;
             const allowed = built && held.has(s.needs);
-            if (!built) {
-              return (
-                <li key={s.href} className="px-3 py-2 text-sm text-nav-dim/40" title="Not built yet">
-                  {s.label}
-                </li>
-              );
-            }
+            // Unbuilt sections stay out of the nav until they exist.
+            if (!built) return null;
             if (!allowed) {
               // Absent rather than disabled: a nav that lists what you cannot
               // reach is just a map of other people's authority.
@@ -56,12 +53,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
             }
             return (
               <li key={s.href}>
-                <Link
-                  href={s.href}
-                  className="block rounded px-3 py-2 text-sm text-nav-ink hover:bg-nav-hover"
-                >
-                  {s.label}
-                </Link>
+                <NavLink href={s.href} label={s.label} />
               </li>
             );
           })}
@@ -71,16 +63,16 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
           <Link href="/account" className="block truncate text-xs font-medium text-nav-ink hover:underline">
             {actor.name}
           </Link>
-          <div className="truncate text-[11px] text-nav-dim">{actor.email}</div>
+          <div className="truncate text-xs text-nav-dim">{actor.email}</div>
           <form action={signOutAction} className="mt-2">
-            <button type="submit" className="text-[11px] text-nav-dim hover:text-nav-ink">
+            <button type="submit" className="text-xs text-nav-dim hover:text-nav-ink">
               Sign out
             </button>
           </form>
         </div>
       </nav>
 
-      <main className="flex-1 overflow-x-auto p-8">{children}</main>
+      <main className="flex-1 overflow-x-auto bg-slate-50 p-8">{children}</main>
     </div>
   );
 }

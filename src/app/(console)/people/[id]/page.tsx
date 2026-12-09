@@ -47,9 +47,9 @@ export default async function PersonPage({ params }: { params: { id: string } })
       <Link href="/people" className="text-sm text-brand-600 hover:underline">← People</Link>
       <div className="mt-2 flex items-baseline justify-between">
         <h1 className="text-2xl font-semibold text-slate-900">{person.name}</h1>
-        <span className="text-sm text-slate-500">{person.status}</span>
+        <span className="text-sm text-slate-600">{person.status}</span>
       </div>
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-slate-600">
         {person.email} · {usesConsole ? 'uses the MHG Console' : 'Inspire and InspiredREV only — no console access'}
       </p>
 
@@ -62,18 +62,18 @@ export default async function PersonPage({ params }: { params: { id: string } })
               <li key={g.id} className="py-3">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
                   <span className="font-medium text-slate-800">{g.role.name}</span>
-                  <span className="text-xs text-slate-500">
+                  <span className="text-xs text-slate-600">
                     {g.scope}
                     {g.scopeRef ? ` · ${g.scope === 'group' ? (groupName.get(g.scopeRef) ?? g.scopeRef) : g.scopeRef}` : ''}
                   </span>
                   {Object.keys(down).length ? (
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-slate-600">
                       {Object.entries(down)
                         .map(([app, role]) => `${APP_LABEL[app] ?? app}: ${pretty(role)}`)
                         .join(' · ')}
                     </span>
                   ) : null}
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-500">
                     since {g.effectiveFrom.toISOString().slice(0, 10)}
                     {g.grantedBy ? ` · by ${g.grantedBy.name}` : ' · sunrise'}
                   </span>
@@ -83,7 +83,7 @@ export default async function PersonPage({ params }: { params: { id: string } })
                     </span>
                   ) : null}
                 </div>
-                <p className="mt-1 text-xs text-slate-400">{g.reason}</p>
+                <p className="mt-1 text-xs text-slate-500">{g.reason}</p>
                 {canManage ? (
                   <ChangeGrant
                     personId={person.id}
@@ -101,9 +101,9 @@ export default async function PersonPage({ params }: { params: { id: string } })
               </li>
             );
           })}
-          {live.length === 0 ? <li className="py-3 text-sm text-slate-400">No live access.</li> : null}
+          {live.length === 0 ? <li className="py-3 text-sm text-slate-500">No live access.</li> : null}
         </ul>
-        <p className="mt-3 text-xs text-slate-400">
+        <p className="mt-3 text-xs text-slate-500">
           To add another grant, use Grant access on People with this email.
         </p>
       </section>
@@ -119,7 +119,7 @@ export default async function PersonPage({ params }: { params: { id: string } })
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-xs text-slate-400">
+        <p className="mt-2 text-xs text-slate-500">
           Changes take effect in Inspire and InspiredREV at the person’s next sign-in.
         </p>
       </section>
@@ -136,12 +136,12 @@ export default async function PersonPage({ params }: { params: { id: string } })
 
       {closed.length > 0 ? (
         <details className="mt-4 rounded-lg bg-white p-5 shadow-sm">
-          <summary className="cursor-pointer text-sm text-slate-500">
+          <summary className="cursor-pointer text-sm text-slate-600">
             {closed.length} closed grant{closed.length === 1 ? '' : 's'}
           </summary>
           <ul className="mt-2 space-y-1">
             {closed.map((g) => (
-              <li key={g.id} className="text-xs text-slate-400">
+              <li key={g.id} className="text-xs text-slate-500">
                 {g.role.name} · {g.scope}
                 {g.scopeRef ? ` · ${g.scopeRef}` : ''} · {g.effectiveFrom.toISOString().slice(0, 10)} →{' '}
                 {g.effectiveTo?.toISOString().slice(0, 10)} · {g.reason}

@@ -15,7 +15,7 @@ import { ModalButton, ModalHeader, SECONDARY } from '../modal-button.tsx';
 
 const INPUT =
   'w-full rounded border border-slate-300 px-3 py-2 text-sm text-slate-800 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
-const LABEL = 'mb-1 block text-xs font-medium text-slate-500';
+const LABEL = 'mb-1 block text-xs font-medium text-slate-600';
 
 function Submit({ children, tone = 'primary' }: { children: React.ReactNode; tone?: 'primary' | 'quiet' | 'danger' }) {
   const { pending } = useFormStatus();
@@ -132,7 +132,7 @@ function CreateOrgForm({ onClose }: { onClose: () => void }) {
                 <input type="radio" name="kind" value={k.key} checked={kind === k.key} onChange={() => setKind(k.key)} className="mt-1" />
                 <span>
                   {k.label}
-                  <span className="block text-xs text-slate-400">{k.hint}</span>
+                  <span className="block text-xs text-slate-500">{k.hint}</span>
                 </span>
               </label>
             ))}
@@ -217,7 +217,7 @@ export function RemovePrincipalButton({ orgId, principalId }: { orgId: string; p
     <form action={action} className="inline">
       <input type="hidden" name="orgId" value={orgId} />
       <input type="hidden" name="principalId" value={principalId} />
-      <button type="submit" className="text-xs text-slate-400 hover:text-danger-600">
+      <button type="submit" className="text-xs text-slate-500 hover:text-danger-600">
         remove
       </button>
       {state.error ? <span className="ml-2 text-xs text-danger-600">{state.error}</span> : null}
