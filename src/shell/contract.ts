@@ -249,6 +249,15 @@ export interface PersonGrant {
   ref: string;
   /** The consumer's role key, e.g. `gm`, `corporate_admin`, `revenue_manager`. */
   role: string;
+  /**
+   * Optional, InspiredREV only: what this grant may do there, module by module
+   * — `inventory.view`, `inventory.edit`, `rates.partner`, … (mhg-inspiredrev
+   * src/lib/rbac.ts PERMISSIONS). Absent or empty means "what `role` gives",
+   * so a console or consumer that predates it behaves as before; that is why
+   * adding it did not bump PEOPLE_CONTRACT. A consumer ignores keys it does
+   * not know and says so in its ack.
+   */
+  access?: string[];
 }
 
 export interface Person {
@@ -335,6 +344,9 @@ export function personProblem(value: unknown): string | null {
     if (!GRANT_SCOPES.includes(grant?.['scope'] as GrantScope)) return `grant with unknown scope ${String(grant?.['scope'])}`;
     if (typeof grant['ref'] !== 'string' || typeof grant['role'] !== 'string' || !grant['role']) return 'grant without ref or role';
     if ((grant['scope'] === 'portfolio') !== (grant['ref'] === '')) return 'a portfolio grant has no ref, and only it';
+    if (grant['access'] !== undefined && (!Array.isArray(grant['access']) || !grant['access'].every((k) => typeof k === 'string'))) {
+      return 'grant access is not a list of strings';
+    }
   }
   return null;
 }

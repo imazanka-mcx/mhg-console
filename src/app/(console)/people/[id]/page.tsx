@@ -5,6 +5,7 @@ import { prisma } from '../../../../db.ts';
 import { permissionsAt, hasConsoleAccess } from '../../../../auth/access.ts';
 import { currentActor } from '../../../../auth/actor.ts';
 import { ROLES } from '../../../../auth/catalog.ts';
+import { describeInspiredrevAccess } from '../../../../auth/consumer-roles.ts';
 import { listGroups } from '../../../../groups/groups.ts';
 import { peopleProvisioningFor } from '../../../../people/publish.ts';
 import { RevokeButton } from '../revoke-button.tsx';
@@ -58,6 +59,7 @@ export default async function PersonPage({ params }: { params: { id: string } })
         <ul className="mt-3 divide-y divide-slate-100">
           {live.map((g) => {
             const down = Object.fromEntries(g.downstream.map((d) => [d.consumer, d.consumerRole])) as Record<string, string>;
+            const revAccess = g.downstream.find((d) => d.consumer === 'inspiredrev')?.access ?? [];
             return (
               <li key={g.id} className="py-3">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
@@ -69,7 +71,11 @@ export default async function PersonPage({ params }: { params: { id: string } })
                   {Object.keys(down).length ? (
                     <span className="text-xs text-slate-600">
                       {Object.entries(down)
-                        .map(([app, role]) => `${APP_LABEL[app] ?? app}: ${pretty(role)}`)
+                        .map(([app, role]) =>
+                          app === 'inspiredrev' && revAccess.length
+                            ? `${APP_LABEL[app] ?? app}: ${describeInspiredrevAccess(revAccess)}`
+                            : `${APP_LABEL[app] ?? app}: ${pretty(role)}`,
+                        )
                         .join(' · ')}
                     </span>
                   ) : null}
@@ -95,6 +101,7 @@ export default async function PersonPage({ params }: { params: { id: string } })
                       scope: g.scope,
                       scopeRef: g.scopeRef ?? '',
                       downstream: down as Partial<Record<'inspire' | 'inspiredrev', string>>,
+                      downstreamAccess: revAccess.length ? { inspiredrev: revAccess } : {},
                     }}
                   />
                 ) : null}

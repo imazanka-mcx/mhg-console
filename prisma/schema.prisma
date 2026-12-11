@@ -356,9 +356,13 @@ model RoleLink {
 /// reads it and never has to re-derive it. Changing it is a transfer: close the
 /// grant, open another (§2.5).
 model GrantDownstream {
-  grantId      String @map("grant_id")
+  grantId      String   @map("grant_id")
   consumer     String
-  consumerRole String @map("consumer_role")
+  consumerRole String   @map("consumer_role")
+  /// InspiredREV only: what this grant may do there, module by module
+  /// (`inventory.edit`, `yield.view`, …), sent with the role on the people
+  /// stream. Empty means what consumerRole gives (docs/01 §2.7).
+  access       String[] @default([])
 
   grant Grant @relation(fields: [grantId], references: [id], onDelete: Cascade)
 

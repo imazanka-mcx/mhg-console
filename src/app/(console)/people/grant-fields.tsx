@@ -3,10 +3,11 @@
 import { useState } from 'react';
 
 import {
+  ADMINISTER,
   CONSUMER_ROLES,
-  INSPIREDREV_ACCESSES,
+  INSPIREDREV_MODULES,
   inspiredrevAccessOf,
-  inspiredrevRoleFor,
+  inspiredrevChoice,
 } from '../../../auth/consumer-roles.ts';
 import { ACCESS_FIELD, ACCESS_MARKER } from '../../../people/grant-form.ts';
 
@@ -14,8 +15,8 @@ import { ACCESS_FIELD, ACCESS_MARKER } from '../../../people/grant-form.ts';
  * Role, scope, target and per-app access — the part of a grant every People
  * form asks for (docs/01 §2.5, §2.7). Shared by Grant access and Change grant
  * so both offer exactly the same choices, and grantAccess refuses the same
- * things. Inspire follows the role; InspiredREV is a checkbox list open to
- * every role, starting from the role's default.
+ * things. Inspire follows the role; InspiredREV is a grid of view and edit
+ * ticks per module, open to every role, starting from the role's default.
  */
 
 export interface RoleOption {
@@ -50,6 +51,8 @@ export interface GrantInitial {
   scope?: string;
   scopeRef?: string;
   downstream?: Partial<Record<'inspire' | 'inspiredrev', string>>;
+  /** The grant's stored InspiredREV list; empty means what its role gives. */
+  downstreamAccess?: Partial<Record<'inspiredrev', string[]>>;
 }
 
 export function GrantFields({
@@ -71,13 +74,15 @@ export function GrantFields({
   const effectiveScope = scopes.includes(scope) ? scope : (scopes[0] ?? 'portfolio');
   const sameAsInitial = roleKey === initial.roleKey;
 
-  // InspiredREV ticks. An existing grant starts from what it became; a grant
-  // older than grant_downstream (no rows) and a new one start from the role's
-  // default. Changing the role starts again from the new role's default.
+  // InspiredREV ticks. An existing grant starts from its stored list, or from
+  // its InspiredREV role when it has none; a grant older than grant_downstream
+  // (no rows) and a new one start from the role's default. Changing the role
+  // starts again from the new role's default.
   const startingTicks = (key: string): string[] => {
     const initialRows = initial.downstream ?? {};
     if (key === initial.roleKey && Object.keys(initialRows).length) {
-      return inspiredrevAccessOf(initialRows.inspiredrev);
+      const stored = initial.downstreamAccess?.inspiredrev ?? [];
+      return stored.length ? [...stored] : inspiredrevAccessOf(initialRows.inspiredrev);
     }
     return inspiredrevAccessOf(roles.find((r) => r.key === key)?.links.inspiredrev?.role);
   };
@@ -237,11 +242,12 @@ export function GrantFields({
 }
 
 /**
- * InspiredREV access as checkboxes, open to every role (docs/01 §2.7).
- * InspiredREV holds one role per person, so the ticks become the narrowest
- * role that covers them. Anything that role brings along is shown ticked and
- * locked, so the form never claims less than the person will get. The server
- * resolves the same ticks again; nothing computed here is trusted.
+ * InspiredREV access as a grid of view and edit ticks per module, open to
+ * every role (docs/01 §2.7). InspiredREV checks each grant's own list, so what
+ * is ticked is what they get at this grant's scope. A tick another tick
+ * brings along (editing brings viewing) shows ticked and locked, so the form
+ * never claims less than the person will get. The server reads the same ticks
+ * again; nothing computed here is trusted.
  */
 function InspiredRevAccess({
   idPrefix,
@@ -256,57 +262,101 @@ function InspiredRevAccess({
   scope: string;
   preferred?: string | undefined;
 }) {
-  const allowed = (key: string) =>
-    scope === 'portfolio' || !INSPIREDREV_ACCESSES.find((a) => a.key === key)?.portfolioOnly;
-  // A portfolio-only tick left over from a wider scope is dropped, not posted.
-  const picked = ticks.filter(allowed);
-  const becomes = inspiredrevRoleFor(picked, { preferred });
-  const covered = inspiredrevAccessOf(becomes);
-  const extra = covered.filter((k) => !picked.includes(k));
-  const roleName = (key: string) => CONSUMER_ROLES.find((r) => r.consumer === 'inspiredrev' && r.key === key)?.name ?? pretty(key);
+  const portfolio = scope === 'portfolio';
+  // Administer left over from a wider scope is dropped, not posted.
+  const picked = ticks.filter((k) => portfolio || k !== ADMINISTER);
+  const { role: becomes, access } = inspiredrevChoice(picked, { preferred });
+  const isAdmin = becomes === 'admin';
+  const has = new Set(isAdmin ? inspiredrevAccessOf('admin') : access);
+  const anyImplied = [...has].some((k) => !picked.includes(k));
+  const roleName = (key: string) =>
+    CONSUMER_ROLES.find((r) => r.consumer === 'inspiredrev' && r.key === key)?.name ?? pretty(key);
 
   const toggle = (key: string, on: boolean) =>
     setTicks(on ? [...picked, key] : picked.filter((k) => k !== key));
+
+  const box = (key: string, label: string, opts: { disabled?: boolean } = {}) => {
+    const isPicked = picked.includes(key);
+    const implied = !isPicked && has.has(key);
+    return (
+      <input
+        id={`${idPrefix}${ACCESS_FIELD}_${key.replace('.', '_')}`}
+        type="checkbox"
+        name={ACCESS_FIELD}
+        value={key}
+        aria-label={label}
+        checked={isPicked || implied}
+        disabled={implied || opts.disabled}
+        onChange={(e) => toggle(key, e.target.checked)}
+        className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 disabled:opacity-60"
+      />
+    );
+  };
 
   return (
     <fieldset className="mt-4">
       <legend className={LABEL}>In InspiredREV</legend>
       <input type="hidden" name={ACCESS_MARKER} value="1" />
-      <div className="space-y-2 rounded border border-slate-200 p-3">
-        {INSPIREDREV_ACCESSES.map((a) => {
-          const isPicked = picked.includes(a.key);
-          const included = !isPicked && covered.includes(a.key);
-          const disabled = included || !allowed(a.key);
-          const id = `${idPrefix}${ACCESS_FIELD}_${a.key}`;
-          return (
-            <div key={a.key} className="flex items-start gap-2">
-              <input
-                id={id}
-                type="checkbox"
-                name={ACCESS_FIELD}
-                value={a.key}
-                checked={isPicked || included}
-                disabled={disabled}
-                onChange={(e) => toggle(a.key, e.target.checked)}
-                className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500 disabled:opacity-60"
-              />
-              <label htmlFor={id} className={`text-sm ${disabled && !included ? 'text-slate-400' : 'text-slate-700'}`}>
-                {a.name}
-                {included ? <span className="text-slate-500"> (comes with {roleName(becomes!)})</span> : null}
-                <span className="block text-xs text-slate-500">
-                  {!allowed(a.key) ? 'Only on a portfolio grant: InspiredREV admins see every hotel.' : a.description}
-                </span>
+      <div className="rounded border border-slate-200 p-3">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="text-xs text-slate-500">
+              <th className="pb-1 text-left font-medium">Module</th>
+              <th className="w-14 pb-1 text-center font-medium">View</th>
+              <th className="w-14 pb-1 text-center font-medium">Edit</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {INSPIREDREV_MODULES.map((m) => (
+              <tr key={m.key}>
+                <td className="py-1.5 text-slate-700">
+                  {m.name}
+                  <span className="block text-xs text-slate-500">{m.description}</span>
+                </td>
+                <td className="text-center">{box(`${m.key}.view`, `View ${m.name.toLowerCase()}`)}</td>
+                <td className="text-center">{box(`${m.key}.edit`, `Edit ${m.name.toLowerCase()}`)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <div className="mt-3 space-y-2 border-t border-slate-100 pt-3">
+          {[
+            {
+              key: 'rates.partner',
+              name: 'Author partner (LNR) rates only',
+              description: 'A partner company’s own rate and nothing else in rates. Editing rates includes it.',
+            },
+            {
+              key: ADMINISTER,
+              name: 'Administer InspiredREV',
+              description: portfolio
+                ? 'Users, brands and the property directory. Admins see and edit every module at every hotel.'
+                : 'Only on a portfolio grant: InspiredREV admins see every hotel.',
+              disabled: !portfolio,
+            },
+          ].map((x) => (
+            <div key={x.key} className="flex items-start gap-2">
+              <span className="mt-0.5">{box(x.key, x.name, { disabled: x.disabled ?? false })}</span>
+              <label
+                htmlFor={`${idPrefix}${ACCESS_FIELD}_${x.key.replace('.', '_')}`}
+                className={`text-sm ${x.disabled ? 'text-slate-400' : 'text-slate-700'}`}
+              >
+                {x.name}
+                <span className="block text-xs text-slate-500">{x.description}</span>
               </label>
             </div>
-          );
-        })}
+          ))}
+        </div>
       </div>
       <p className="mt-1 text-xs text-slate-500">
-        {becomes
-          ? `They will be ${roleName(becomes)} in InspiredREV, covering this grant’s scope.`
-          : 'No InspiredREV access on this grant.'}
-        {extra.length && picked.length
-          ? ' InspiredREV gives one role per person, so the greyed items come with it.'
+        {!becomes
+          ? 'No InspiredREV access on this grant.'
+          : isAdmin
+            ? 'They will be an InspiredREV admin: every module at every hotel.'
+            : `They will have what is ticked, at this grant’s scope, shown in InspiredREV as ${roleName(becomes)}.`}
+        {anyImplied && picked.length && !isAdmin
+          ? ' Greyed ticks come with another: editing brings viewing, and editing rates brings partner rates and the partner list.'
           : ''}
       </p>
     </fieldset>
