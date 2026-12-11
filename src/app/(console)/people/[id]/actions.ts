@@ -5,7 +5,8 @@ import { z } from 'zod';
 
 import { requirePermission } from '../../../../auth/actor.ts';
 import { ROLES } from '../../../../auth/catalog.ts';
-import { CONSUMERS, DownstreamChoiceError, type Consumer } from '../../../../auth/consumer-roles.ts';
+import { DownstreamChoiceError } from '../../../../auth/consumer-roles.ts';
+import { downstreamFromForm } from '../../../../people/grant-form.ts';
 import { ScopeViolation, SCOPES } from '../../../../auth/scope.ts';
 import { changeGrant, resetPassword, setStatus, updateProfile, type StatusChange } from '../../../../people/manage.ts';
 
@@ -51,16 +52,13 @@ export async function changeGrantAction(_prev: PersonState, form: FormData): Pro
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
   const input = parsed.data;
 
-  const downstream: Partial<Record<Consumer, string>> = {};
-  for (const consumer of CONSUMERS) {
-    const v = String(form.get(`downstream_${consumer}`) ?? '').trim();
-    if (v) downstream[consumer] = v;
-  }
+  const scope = input.scope as 'portfolio' | 'group' | 'property';
 
   try {
+    const downstream = downstreamFromForm(form, input.roleKey, scope);
     await changeGrant(input.grantId, {
       roleKey: input.roleKey,
-      scope: input.scope as 'portfolio' | 'group' | 'property',
+      scope,
       scopeRef: input.scopeRef ?? null,
       grantedById: actor.id,
       reason: input.reason,

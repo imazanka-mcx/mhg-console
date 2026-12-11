@@ -200,19 +200,159 @@ export function validateLinks(
 export class DownstreamChoiceError extends Error {}
 
 /**
+ * The choice an InspiredREV grant records when it was given no access there.
+ * Never written as a row: a grant whose downstream rows leave a consumer out
+ * has no access in it (translate.ts reads rows when there are any).
+ */
+export const NO_ACCESS = 'none';
+
+/**
+ * Consumers whose access is picked per grant rather than fixed by the console
+ * role. Any console role may be given any role here, because nothing in it
+ * carries a console permission or is held org-wide (both checked by the
+ * crosswalk tests), so no choice can get around the firewall. The role's link
+ * is only the default the form starts from. A strong front desk agent covering
+ * a weekend can be given rate authoring without becoming a revenue manager.
+ */
+export const OPEN_CONSUMERS: readonly Consumer[] = ['inspiredrev'];
+
+/**
+ * What the grant form offers as InspiredREV checkboxes. InspiredREV holds one
+ * role per person (mhg-inspiredrev/src/lib/rbac.ts), so a set of ticks
+ * becomes the narrowest role that covers it — see inspiredrevRoleFor.
+ */
+export interface AccessSeed {
+  key: string;
+  name: string;
+  description: string;
+  /** Only on a portfolio grant: the role behind it ignores grants and sees every hotel. */
+  portfolioOnly?: boolean;
+}
+
+export const INSPIREDREV_ACCESSES: AccessSeed[] = [
+  {
+    key: 'view',
+    name: 'View inventory, restrictions, yield and channels',
+    description: 'Read-only, along with rates, partners and the dashboard.',
+  },
+  {
+    key: 'partner_rates',
+    name: 'Author partner (LNR) rates',
+    description: 'Rates and partner companies only. Without the view above, inventory, restrictions, yield and channels stay hidden.',
+  },
+  {
+    key: 'author',
+    name: 'Edit rates, inventory, restrictions, yield and channels',
+    description: 'Revenue-manager authority, including the partner registry.',
+  },
+  {
+    key: 'administer',
+    name: 'Administer InspiredREV',
+    description: 'Users, brands and the property directory. InspiredREV admins see every hotel, so portfolio grants only.',
+    portfolioOnly: true,
+  },
+];
+
+/**
+ * What each InspiredREV role can do, in the checkbox terms above. A copy of
+ * InspiredREV's MODULE_ACCESS and can* helpers: when those change, this
+ * follows in the same change. auditor and readonly see the same things there.
+ */
+export const INSPIREDREV_ROLE_ACCESS: Record<string, string[]> = {
+  admin: ['view', 'partner_rates', 'author', 'administer'],
+  revenue_manager: ['view', 'partner_rates', 'author'],
+  sales: ['partner_rates'],
+  auditor: ['view'],
+  readonly: ['view'],
+};
+
+/** The checkboxes an InspiredREV role ticks. Empty for no access or an unknown role. */
+export function inspiredrevAccessOf(role: string | null | undefined): string[] {
+  return role ? [...(INSPIREDREV_ROLE_ACCESS[role] ?? [])] : [];
+}
+
+/**
+ * The InspiredREV role a set of ticked accesses becomes: the one whose access
+ * covers every tick with the least extra. When two cover it equally (auditor
+ * and readonly), the console role's own default wins, so an Auditor grant
+ * stays an auditor. null means no access.
+ *
+ * A tick that no role covers without more is not refused — InspiredREV cannot
+ * split a role — but the result may include more than was ticked; the form
+ * shows what came along.
+ */
+export function inspiredrevRoleFor(
+  accesses: readonly string[],
+  opts: { preferred?: string | undefined; scope?: Scope | undefined } = {},
+): string | null {
+  const wanted = [...new Set(accesses.map((a) => a.trim()).filter(Boolean))];
+  for (const a of wanted) {
+    if (!INSPIREDREV_ACCESSES.some((x) => x.key === a)) {
+      throw new DownstreamChoiceError(`InspiredREV has no access called "${a}".`);
+    }
+  }
+  if (!wanted.length) return null;
+
+  const portfolioOnly = INSPIREDREV_ACCESSES.filter((x) => x.portfolioOnly && wanted.includes(x.key));
+  if (portfolioOnly.length && opts.scope && opts.scope !== 'portfolio') {
+    throw new DownstreamChoiceError(
+      `${portfolioOnly.map((x) => x.name).join(', ')} is only given on a portfolio grant, not at ${opts.scope}.`,
+    );
+  }
+
+  const candidates = CONSUMER_ROLES.filter(
+    (r) => r.consumer === 'inspiredrev' && wanted.every((a) => inspiredrevAccessOf(r.key).includes(a)),
+  );
+  if (!candidates.length) return null;
+  const size = (key: string) => inspiredrevAccessOf(key).length;
+  const least = Math.min(...candidates.map((r) => size(r.key)));
+  const tied = candidates.filter((r) => size(r.key) === least).sort((a, b) => a.rank - b.rank);
+  return (tied.find((r) => r.key === opts.preferred) ?? tied[0]!).key;
+}
+
+/** True for a consumer role that ignores grants and so may only ride a portfolio grant. */
+function portfolioOnlyRole(consumer: Consumer, key: string): boolean {
+  if (consumer !== 'inspiredrev') return false;
+  return INSPIREDREV_ACCESSES.some((a) => a.portfolioOnly && inspiredrevAccessOf(key).includes(a.key));
+}
+
+/**
  * What a grant of this role becomes in each consumer, given the choices made
- * when it was issued. A consumer with no choice gets the link's default; a
- * choice the link does not allow, or one for a consumer the role does not
- * reach, is refused — the grant form must not be a way around the crosswalk.
+ * when it was issued. A consumer with no choice gets the link's default.
+ *
+ * In Inspire the choice must be one the link allows; a choice for an app the
+ * role does not reach is refused, so the grant form is not a way around the
+ * crosswalk. In an open consumer (InspiredREV) any of its roles may be chosen,
+ * or NO_ACCESS, whatever the console role — except a role that ignores grants,
+ * which needs a portfolio grant. `scope` is the grant's; without it that last
+ * check is skipped, which only the defaults path (no choices) relies on.
  */
 export function resolveDownstream(
   role: { key: string; links: Links },
   choices: Partial<Record<Consumer, string>> = {},
+  scope?: Scope,
 ): Partial<Record<Consumer, string>> {
   const out: Partial<Record<Consumer, string>> = {};
   for (const consumer of CONSUMERS) {
     const link = role.links[consumer];
     const chosen = choices[consumer]?.trim();
+
+    if (OPEN_CONSUMERS.includes(consumer)) {
+      if (chosen === NO_ACCESS) continue;
+      const pick = chosen || link?.role;
+      if (!pick) continue;
+      if (!consumerRole(consumer, pick)) {
+        throw new DownstreamChoiceError(`${consumer} has no role "${pick}".`);
+      }
+      if (chosen && scope && scope !== 'portfolio' && portfolioOnlyRole(consumer, pick)) {
+        throw new DownstreamChoiceError(
+          `${pick} in ${consumer} sees every hotel, so it is only given on a portfolio grant, not at ${scope}.`,
+        );
+      }
+      out[consumer] = pick;
+      continue;
+    }
+
     if (!link) {
       if (chosen) {
         throw new DownstreamChoiceError(`${role.key} has no access in ${consumer}, so there is nothing to choose there.`);

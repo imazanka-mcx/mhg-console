@@ -88,8 +88,9 @@ export interface GrantInput {
   grantedById: string | null;
   reason: string;
   /**
-   * What the grant becomes in a consumer, where its role allows a choice
-   * (§2.7). Omitted consumers take the role's default.
+   * What the grant becomes in a consumer (§2.7): in Inspire, a choice its
+   * role's link allows; in InspiredREV, any of its roles or NO_ACCESS.
+   * Omitted consumers take the role's default.
    */
   downstream?: Partial<Record<Consumer, string>>;
   /** false to batch: the caller publishes once for many grants (the import). */
@@ -135,6 +136,7 @@ export async function grantAccess(input: GrantInput) {
   const downstream = resolveDownstream(
     { key: role.key, links: seed?.links ?? {} },
     input.downstream ?? {},
+    input.scope,
   );
 
   let scopeRef = input.scope === 'portfolio' ? null : (input.scopeRef?.trim() || null);

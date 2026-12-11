@@ -627,6 +627,29 @@ problem — and it is the only Inspire role that can stand up a property. Owner 
 A/R, so the link breaks the rule on purpose. It retires when Inspire takes its roles
 from grants (§4 step 5).
 
+**InspiredREV access is picked per grant (2026-12-11).** The InspiredREV column above
+is only where the People form starts. Any console role may be given any InspiredREV
+access — a strong front desk agent covering a weekend may need to edit rates — so the
+form shows InspiredREV as a checkbox list, not a role picker:
+
+| Checkbox | InspiredREV roles that have it |
+|---|---|
+| View inventory, restrictions, yield and channels | readonly, auditor, revenue_manager, admin |
+| Author partner (LNR) rates | sales, revenue_manager, admin |
+| Edit rates, inventory, restrictions, yield and channels | revenue_manager, admin |
+| Administer InspiredREV (portfolio grants only) | admin |
+
+InspiredREV holds one role per person, so the ticks become the narrowest role that
+covers them (`inspiredrevRoleFor`), and the form shows locked what that role brings
+along — ticking View and partner rates together gives `revenue_manager`. Where two
+roles tie, the console role's default wins, so an Auditor stays `auditor`. It is safe
+because no InspiredREV role carries a console permission or is `org`-tier; `admin`
+ignores InspiredREV's grants and sees every hotel, so it is refused below portfolio.
+Nothing ticked writes no `inspiredrev` row, which the people stream reads as no access
+(every console role links Inspire, so the grant still has rows). No new table: the
+grant still records one InspiredREV role. Per-module access would need InspiredREV to
+hold more than one role per person.
+
 **Ownership is not corporate.** A principal of a hotel's ownership group gets
 `property_owner` at that hotel: GM-level in Inspire, never `corporate_admin`, and the
 same InspiredREV choice as a GM. Console `owner` is a different thing — it owns the
