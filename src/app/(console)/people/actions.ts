@@ -83,7 +83,7 @@ export async function inviteAction(
     // Inspire's picker and InspiredREV's checkboxes. grantAccess refuses
     // anything the crosswalk does not allow.
     const scope = input.scope as 'portfolio' | 'group' | 'property';
-    const downstream = downstreamFromForm(form, input.roleKey, scope);
+    const choices = downstreamFromForm(form, input.roleKey, scope);
 
     await grantAccess({
       personId: person.id,
@@ -92,7 +92,7 @@ export async function inviteAction(
       scopeRef: input.scopeRef ?? null,
       grantedById: actor.id,
       reason: input.reason,
-      downstream,
+      ...choices,
     });
 
     revalidatePath('/people');

@@ -55,14 +55,14 @@ export async function changeGrantAction(_prev: PersonState, form: FormData): Pro
   const scope = input.scope as 'portfolio' | 'group' | 'property';
 
   try {
-    const downstream = downstreamFromForm(form, input.roleKey, scope);
+    const choices = downstreamFromForm(form, input.roleKey, scope);
     await changeGrant(input.grantId, {
       roleKey: input.roleKey,
       scope,
       scopeRef: input.scopeRef ?? null,
       grantedById: actor.id,
       reason: input.reason,
-      downstream,
+      ...choices,
     });
   } catch (err) {
     return { error: message(err) };

@@ -217,86 +217,131 @@ export const NO_ACCESS = 'none';
 export const OPEN_CONSUMERS: readonly Consumer[] = ['inspiredrev'];
 
 /**
- * What the grant form offers as InspiredREV checkboxes. InspiredREV holds one
- * role per person (mhg-inspiredrev/src/lib/rbac.ts), so a set of ticks
- * becomes the narrowest role that covers it — see inspiredrevRoleFor.
+ * InspiredREV access, module by module (docs/01 §2.7). Each InspiredREV grant
+ * carries its own list, so one person can edit rates at one hotel and only
+ * view yield across a group. The keys are InspiredREV's own permissions —
+ * a copy of PERMISSIONS, IMPLIES and ROLE_PERMISSIONS in
+ * mhg-inspiredrev/src/lib/rbac.ts. When those change, this follows in the
+ * same change.
  */
-export interface AccessSeed {
+export interface ModuleSeed {
   key: string;
   name: string;
   description: string;
-  /** Only on a portfolio grant: the role behind it ignores grants and sees every hotel. */
-  portfolioOnly?: boolean;
 }
 
-export const INSPIREDREV_ACCESSES: AccessSeed[] = [
-  {
-    key: 'view',
-    name: 'View inventory, restrictions, yield and channels',
-    description: 'Read-only, along with rates, partners and the dashboard.',
-  },
-  {
-    key: 'partner_rates',
-    name: 'Author partner (LNR) rates',
-    description: 'Rates and partner companies only. Without the view above, inventory, restrictions, yield and channels stay hidden.',
-  },
-  {
-    key: 'author',
-    name: 'Edit rates, inventory, restrictions, yield and channels',
-    description: 'Revenue-manager authority, including the partner registry.',
-  },
-  {
-    key: 'administer',
-    name: 'Administer InspiredREV',
-    description: 'Users, brands and the property directory. InspiredREV admins see every hotel, so portfolio grants only.',
-    portfolioOnly: true,
-  },
+export const INSPIREDREV_MODULES: ModuleSeed[] = [
+  { key: 'rates', name: 'Rates', description: 'Rate plans, rate programs and waivers.' },
+  { key: 'inventory', name: 'Inventory', description: 'Rooms to sell, by room type and night.' },
+  { key: 'restrictions', name: 'Restrictions', description: 'Stay limits, closed to arrival and the like.' },
+  { key: 'yield', name: 'Yield', description: 'Pricing rules and recommendations.' },
+  { key: 'channels', name: 'Channels', description: 'What goes to the booking channels.' },
+  { key: 'partners', name: 'Partner companies', description: 'The registry of companies with negotiated rates.' },
 ];
 
+export const INSPIREDREV_PERMISSIONS = [
+  'rates.view',
+  'rates.edit',
+  'rates.partner',
+  'inventory.view',
+  'inventory.edit',
+  'restrictions.view',
+  'restrictions.edit',
+  'yield.view',
+  'yield.edit',
+  'channels.view',
+  'channels.edit',
+  'partners.view',
+  'partners.edit',
+] as const;
+
 /**
- * What each InspiredREV role can do, in the checkbox terms above. A copy of
- * InspiredREV's MODULE_ACCESS and can* helpers: when those change, this
- * follows in the same change. auditor and readonly see the same things there.
+ * Not a permission in InspiredREV but its `admin` role, which ignores grants
+ * and sees every hotel. Ticking it makes the grant admin there, so it is only
+ * given on a portfolio grant.
  */
-export const INSPIREDREV_ROLE_ACCESS: Record<string, string[]> = {
-  admin: ['view', 'partner_rates', 'author', 'administer'],
-  revenue_manager: ['view', 'partner_rates', 'author'],
-  sales: ['partner_rates'],
-  auditor: ['view'],
-  readonly: ['view'],
+export const ADMINISTER = 'administer';
+
+/** Every tick the grant form can post, in display order. */
+export const INSPIREDREV_TICKS: readonly string[] = [...INSPIREDREV_PERMISSIONS, ADMINISTER];
+
+/** What holding a permission also gives in InspiredREV. Applied once. */
+const INSPIREDREV_IMPLIES: Record<string, string[]> = {
+  'rates.edit': ['rates.view', 'rates.partner', 'partners.view'],
+  'rates.partner': ['rates.view', 'partners.view'],
+  'inventory.edit': ['inventory.view'],
+  'restrictions.edit': ['restrictions.view'],
+  'yield.edit': ['yield.view'],
+  'channels.edit': ['channels.view'],
+  'partners.edit': ['partners.view'],
 };
 
-/** The checkboxes an InspiredREV role ticks. Empty for no access or an unknown role. */
+const ALL_VIEWS = INSPIREDREV_MODULES.map((m) => `${m.key}.view`);
+
+/**
+ * What each InspiredREV role gives a grant that carries no list of its own,
+ * in tick terms. A copy of InspiredREV's ROLE_PERMISSIONS, plus `administer`
+ * for admin.
+ */
+export const INSPIREDREV_ROLE_ACCESS: Record<string, string[]> = {
+  admin: [...INSPIREDREV_PERMISSIONS, ADMINISTER],
+  revenue_manager: [...INSPIREDREV_PERMISSIONS],
+  sales: ['rates.view', 'rates.partner', 'partners.view'],
+  auditor: [...ALL_VIEWS],
+  readonly: [...ALL_VIEWS],
+};
+
+/** The ticks an InspiredREV role stands for. Empty for no access or an unknown role. */
 export function inspiredrevAccessOf(role: string | null | undefined): string[] {
-  return role ? [...(INSPIREDREV_ROLE_ACCESS[role] ?? [])] : [];
+  return role ? sortTicks(INSPIREDREV_ROLE_ACCESS[role] ?? []) : [];
+}
+
+function sortTicks(ticks: Iterable<string>): string[] {
+  const set = new Set(ticks);
+  return INSPIREDREV_TICKS.filter((k) => set.has(k));
 }
 
 /**
- * The InspiredREV role a set of ticked accesses becomes: the one whose access
- * covers every tick with the least extra. When two cover it equally (auditor
- * and readonly), the console role's own default wins, so an Auditor grant
- * stays an auditor. null means no access.
- *
- * A tick that no role covers without more is not refused — InspiredREV cannot
- * split a role — but the result may include more than was ticked; the form
- * shows what came along.
+ * Ticks made whole, the way InspiredREV reads them: each edit brings its view,
+ * `rates.edit` brings partner rates and the partner list. Sorted, no repeats.
+ * A tick InspiredREV does not have is refused.
+ */
+export function expandInspiredrevAccess(ticks: readonly string[]): string[] {
+  const out = new Set<string>();
+  for (const raw of ticks) {
+    const key = raw.trim();
+    if (!key) continue;
+    if (!INSPIREDREV_TICKS.includes(key)) {
+      throw new DownstreamChoiceError(`InspiredREV has no access called "${key}".`);
+    }
+    out.add(key);
+    for (const implied of INSPIREDREV_IMPLIES[key] ?? []) out.add(implied);
+  }
+  return sortTicks(out);
+}
+
+/** True for a tick that changes something, rather than only showing it. */
+const authors = (key: string) => !key.endsWith('.view');
+
+/**
+ * The InspiredREV role a set of ticks is sent with. InspiredREV checks the
+ * ticks themselves; the role is what it shows, what an InspiredREV that
+ * predates per-module access still goes by, and `admin` when Administer is
+ * ticked. So it is the covering role that adds the least authority beyond the
+ * ticks — a rates viewer is read-only, not sales — then the least of anything,
+ * then the console role's own default (an Auditor stays an auditor). null
+ * means no access.
  */
 export function inspiredrevRoleFor(
-  accesses: readonly string[],
+  ticks: readonly string[],
   opts: { preferred?: string | undefined; scope?: Scope | undefined } = {},
 ): string | null {
-  const wanted = [...new Set(accesses.map((a) => a.trim()).filter(Boolean))];
-  for (const a of wanted) {
-    if (!INSPIREDREV_ACCESSES.some((x) => x.key === a)) {
-      throw new DownstreamChoiceError(`InspiredREV has no access called "${a}".`);
-    }
-  }
+  const wanted = expandInspiredrevAccess(ticks);
   if (!wanted.length) return null;
 
-  const portfolioOnly = INSPIREDREV_ACCESSES.filter((x) => x.portfolioOnly && wanted.includes(x.key));
-  if (portfolioOnly.length && opts.scope && opts.scope !== 'portfolio') {
+  if (wanted.includes(ADMINISTER) && opts.scope && opts.scope !== 'portfolio') {
     throw new DownstreamChoiceError(
-      `${portfolioOnly.map((x) => x.name).join(', ')} is only given on a portfolio grant, not at ${opts.scope}.`,
+      `Administer InspiredREV is only given on a portfolio grant, not at ${opts.scope}: InspiredREV admins see every hotel.`,
     );
   }
 
@@ -304,16 +349,72 @@ export function inspiredrevRoleFor(
     (r) => r.consumer === 'inspiredrev' && wanted.every((a) => inspiredrevAccessOf(r.key).includes(a)),
   );
   if (!candidates.length) return null;
-  const size = (key: string) => inspiredrevAccessOf(key).length;
-  const least = Math.min(...candidates.map((r) => size(r.key)));
-  const tied = candidates.filter((r) => size(r.key) === least).sort((a, b) => a.rank - b.rank);
+  const extra = (key: string) => inspiredrevAccessOf(key).filter((a) => !wanted.includes(a));
+  const cost = (key: string): [number, number] => [extra(key).filter(authors).length, extra(key).length];
+  const best = candidates.reduce<[number, number]>((min, r) => {
+    const c = cost(r.key);
+    return c[0] < min[0] || (c[0] === min[0] && c[1] < min[1]) ? c : min;
+  }, [Infinity, Infinity]);
+  const tied = candidates
+    .filter((r) => cost(r.key)[0] === best[0] && cost(r.key)[1] === best[1])
+    .sort((a, b) => a.rank - b.rank);
   return (tied.find((r) => r.key === opts.preferred) ?? tied[0]!).key;
+}
+
+/**
+ * What a grant form's InspiredREV ticks become: the role it is sent with and
+ * the list InspiredREV enforces. An admin carries no list, because admin
+ * ignores grants there; Administer itself is never in a list.
+ */
+export function inspiredrevChoice(
+  ticks: readonly string[],
+  opts: { preferred?: string | undefined; scope?: Scope | undefined } = {},
+): { role: string | null; access: string[] } {
+  const role = inspiredrevRoleFor(ticks, opts);
+  if (!role || role === 'admin') return { role, access: [] };
+  return { role, access: expandInspiredrevAccess(ticks).filter((k) => k !== ADMINISTER) };
+}
+
+/**
+ * The access list a grant stores for one consumer, checked. Only an open
+ * consumer (InspiredREV) takes a list, and only alongside a role there; an
+ * admin keeps none. Empty means "what the role gives".
+ */
+export function downstreamAccessFor(
+  consumer: Consumer,
+  role: string | undefined,
+  list: readonly string[] | undefined,
+): string[] {
+  if (!list?.length) return [];
+  if (!OPEN_CONSUMERS.includes(consumer)) {
+    throw new DownstreamChoiceError(`${consumer} takes a role, not a list of accesses.`);
+  }
+  if (!role || role === 'admin') return [];
+  const access = expandInspiredrevAccess(list);
+  if (access.includes(ADMINISTER)) {
+    throw new DownstreamChoiceError('Administer InspiredREV comes with its admin role, not with a list.');
+  }
+  return access;
+}
+
+/** One line for the People page: "edit rates, inventory · view yield · partner rates". */
+export function describeInspiredrevAccess(access: readonly string[]): string {
+  const has = new Set(expandInspiredrevAccess(access));
+  const edit = INSPIREDREV_MODULES.filter((m) => has.has(`${m.key}.edit`)).map((m) => m.name.toLowerCase());
+  const view = INSPIREDREV_MODULES.filter((m) => has.has(`${m.key}.view`) && !has.has(`${m.key}.edit`)).map((m) =>
+    m.name.toLowerCase(),
+  );
+  const parts: string[] = [];
+  if (edit.length) parts.push(`edit ${edit.join(', ')}`);
+  if (view.length) parts.push(`view ${view.join(', ')}`);
+  if (has.has('rates.partner') && !has.has('rates.edit')) parts.push('partner rates');
+  return parts.join(' · ');
 }
 
 /** True for a consumer role that ignores grants and so may only ride a portfolio grant. */
 function portfolioOnlyRole(consumer: Consumer, key: string): boolean {
   if (consumer !== 'inspiredrev') return false;
-  return INSPIREDREV_ACCESSES.some((a) => a.portfolioOnly && inspiredrevAccessOf(key).includes(a.key));
+  return (INSPIREDREV_ROLE_ACCESS[key] ?? []).includes(ADMINISTER);
 }
 
 /**

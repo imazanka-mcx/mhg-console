@@ -6,11 +6,17 @@ import {
   CONSUMERS,
   CONSUMER_ROLES,
   DownstreamChoiceError,
-  INSPIREDREV_ACCESSES,
+  INSPIREDREV_MODULES,
+  INSPIREDREV_PERMISSIONS,
   INSPIREDREV_ROLE_ACCESS,
+  INSPIREDREV_TICKS,
   NO_ACCESS,
   allowedRoles,
+  describeInspiredrevAccess,
+  downstreamAccessFor,
+  expandInspiredrevAccess,
   inspiredrevAccessOf,
+  inspiredrevChoice,
   inspiredrevRoleFor,
   consumerRole,
   resolveDownstream,
@@ -153,12 +159,18 @@ describe('InspiredREV access is picked per grant, whatever the role', () => {
     }
   });
 
-  test('every InspiredREV role has its checkboxes, and every checkbox exists', () => {
+  test('every InspiredREV role has its ticks, and every tick exists', () => {
     const roles = CONSUMER_ROLES.filter((x) => x.consumer === 'inspiredrev').map((r) => r.key).sort();
     assert.deepEqual(Object.keys(INSPIREDREV_ROLE_ACCESS).sort(), roles);
-    const keys = INSPIREDREV_ACCESSES.map((a) => a.key);
     for (const list of Object.values(INSPIREDREV_ROLE_ACCESS)) {
-      for (const a of list) assert.ok(keys.includes(a), `unknown access ${a}`);
+      for (const a of list) assert.ok(INSPIREDREV_TICKS.includes(a), `unknown access ${a}`);
+    }
+  });
+
+  test('every module has a view and an edit, as InspiredREV names them', () => {
+    for (const m of INSPIREDREV_MODULES) {
+      assert.ok((INSPIREDREV_PERMISSIONS as readonly string[]).includes(`${m.key}.view`), `${m.key}.view`);
+      assert.ok((INSPIREDREV_PERMISSIONS as readonly string[]).includes(`${m.key}.edit`), `${m.key}.edit`);
     }
   });
 
@@ -169,25 +181,30 @@ describe('InspiredREV access is picked per grant, whatever the role', () => {
   });
 });
 
-describe('ticks → the one role InspiredREV holds', () => {
+describe('InspiredREV ticks → the list it enforces and the role it is sent with', () => {
   test('nothing ticked is no access', () => {
     assert.equal(inspiredrevRoleFor([]), null);
+    assert.deepEqual(inspiredrevChoice([]), { role: null, access: [] });
   });
 
-  test('each single tick becomes the narrowest role that has it', () => {
-    assert.equal(inspiredrevRoleFor(['view']), 'readonly');
-    assert.equal(inspiredrevRoleFor(['partner_rates']), 'sales');
-    assert.equal(inspiredrevRoleFor(['author']), 'revenue_manager');
+  test('ticks are made whole the way InspiredREV reads them', () => {
+    assert.deepEqual(expandInspiredrevAccess(['yield.edit']), ['yield.view', 'yield.edit']);
+    assert.deepEqual(expandInspiredrevAccess(['rates.edit']), ['rates.view', 'rates.edit', 'rates.partner', 'partners.view']);
+    assert.deepEqual(expandInspiredrevAccess(['rates.partner']), ['rates.view', 'rates.partner', 'partners.view']);
+    assert.deepEqual(expandInspiredrevAccess(['partners.edit', ' partners.edit ']), ['partners.view', 'partners.edit']);
+  });
+
+  test('the role sent with a list adds the least authority beyond it', () => {
+    // A rates viewer is read-only, not sales: sales would add partner rate authoring.
+    assert.equal(inspiredrevRoleFor(['rates.view']), 'readonly');
+    assert.equal(inspiredrevRoleFor(['rates.partner']), 'sales');
+    assert.equal(inspiredrevRoleFor(['inventory.edit']), 'revenue_manager');
     assert.equal(inspiredrevRoleFor(['administer'], { scope: 'portfolio' }), 'admin');
   });
 
-  test('ticks no smaller role covers become the role that covers them all', () => {
-    assert.equal(inspiredrevRoleFor(['view', 'partner_rates']), 'revenue_manager');
-  });
-
   test('a tie goes to the console role’s default, so an Auditor stays an auditor', () => {
-    assert.equal(inspiredrevRoleFor(['view'], { preferred: 'auditor' }), 'auditor');
-    assert.equal(inspiredrevRoleFor(['view'], { preferred: 'revenue_manager' }), 'readonly');
+    assert.equal(inspiredrevRoleFor(['yield.view'], { preferred: 'auditor' }), 'auditor');
+    assert.equal(inspiredrevRoleFor(['yield.view'], { preferred: 'revenue_manager' }), 'readonly');
   });
 
   test('a role’s own ticks give back that role', () => {
@@ -197,9 +214,34 @@ describe('ticks → the one role InspiredREV holds', () => {
     }
   });
 
+  test('the list is exactly what was ticked, made whole; admin carries none', () => {
+    assert.deepEqual(inspiredrevChoice(['inventory.edit', 'yield.view']), {
+      role: 'revenue_manager',
+      access: ['inventory.view', 'inventory.edit', 'yield.view'],
+    });
+    assert.deepEqual(inspiredrevChoice(['administer', 'yield.view'], { scope: 'portfolio' }), { role: 'admin', access: [] });
+  });
+
   test('administer below portfolio is refused, and so is a tick that does not exist', () => {
     assert.throws(() => inspiredrevRoleFor(['administer'], { scope: 'property' }), DownstreamChoiceError);
     assert.throws(() => inspiredrevRoleFor(['edit_everything']), /no access called/);
+  });
+
+  test('only InspiredREV stores a list, never with admin or administer', () => {
+    assert.deepEqual(downstreamAccessFor('inspiredrev', 'readonly', ['yield.view']), ['yield.view']);
+    assert.deepEqual(downstreamAccessFor('inspiredrev', 'admin', ['yield.view']), []);
+    assert.deepEqual(downstreamAccessFor('inspiredrev', undefined, ['yield.view']), []);
+    assert.deepEqual(downstreamAccessFor('inspire', 'gm', []), []);
+    assert.throws(() => downstreamAccessFor('inspire', 'gm', ['yield.view']), /takes a role/);
+    assert.throws(() => downstreamAccessFor('inspiredrev', 'readonly', ['administer']), /admin role/);
+  });
+
+  test('the People page line names what each grant may do', () => {
+    assert.equal(
+      describeInspiredrevAccess(['inventory.edit', 'yield.view', 'rates.partner']),
+      'edit inventory · view rates, yield, partner companies · partner rates',
+    );
+    assert.equal(describeInspiredrevAccess(['rates.edit']), 'edit rates · view partner companies');
   });
 });
 

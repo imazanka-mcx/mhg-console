@@ -10,42 +10,48 @@ function form(fields: [string, string][]): FormData {
   return f;
 }
 
+const ticks = (...keys: string[]): [string, string][] => [[ACCESS_MARKER, '1'], ...keys.map((k): [string, string] => [ACCESS_FIELD, k])];
+
 describe('reading a grant form’s downstream choices (docs/01 §2.7)', () => {
-  test('InspiredREV ticks become one role, on the server', () => {
-    const d = downstreamFromForm(
-      form([[ACCESS_MARKER, '1'], [ACCESS_FIELD, 'author']]),
-      'front_desk',
-      'property',
-    );
-    assert.deepEqual(d, { inspiredrev: 'revenue_manager' });
+  test('InspiredREV ticks become a list and the role it is sent with, on the server', () => {
+    const d = downstreamFromForm(form(ticks('inventory.edit', 'yield.view')), 'front_desk', 'property');
+    assert.deepEqual(d.downstream, { inspiredrev: 'revenue_manager' });
+    assert.deepEqual(d.downstreamAccess, { inspiredrev: ['inventory.view', 'inventory.edit', 'yield.view'] });
   });
 
-  test('the checkbox list with nothing ticked means no access, not the default', () => {
-    assert.deepEqual(downstreamFromForm(form([[ACCESS_MARKER, '1']]), 'gm', 'property'), { inspiredrev: NO_ACCESS });
+  test('the grid with nothing ticked means no access, not the default', () => {
+    const d = downstreamFromForm(form([[ACCESS_MARKER, '1']]), 'gm', 'property');
+    assert.deepEqual(d, { downstream: { inspiredrev: NO_ACCESS }, downstreamAccess: {} });
   });
 
-  test('a form without the checkbox list leaves InspiredREV to the default', () => {
-    assert.deepEqual(downstreamFromForm(form([['downstream_inspire', 'gm']]), 'gm', 'property'), { inspire: 'gm' });
+  test('a form without the grid leaves InspiredREV to the default', () => {
+    const d = downstreamFromForm(form([['downstream_inspire', 'gm']]), 'gm', 'property');
+    assert.deepEqual(d, { downstream: { inspire: 'gm' }, downstreamAccess: {} });
   });
 
   test('a tie keeps the role’s own default', () => {
-    const d = downstreamFromForm(form([[ACCESS_MARKER, '1'], [ACCESS_FIELD, 'view']]), 'auditor', 'property');
-    assert.equal(d.inspiredrev, 'auditor');
+    const all = ['rates', 'inventory', 'restrictions', 'yield', 'channels', 'partners'].map((m) => `${m}.view`);
+    const d = downstreamFromForm(form(ticks(...all)), 'auditor', 'property');
+    assert.equal(d.downstream.inspiredrev, 'auditor');
   });
 
   test('a posted InspiredREV role is ignored; only the ticks count', () => {
     const d = downstreamFromForm(
-      form([[ACCESS_MARKER, '1'], ['downstream_inspiredrev', 'admin'], [ACCESS_FIELD, 'view']]),
+      form([...ticks('yield.view'), ['downstream_inspiredrev', 'admin']]),
       'gm',
       'property',
     );
-    assert.equal(d.inspiredrev, 'readonly');
+    assert.equal(d.downstream.inspiredrev, 'readonly');
+    assert.deepEqual(d.downstreamAccess.inspiredrev, ['yield.view']);
   });
 
-  test('administer on a property grant is refused', () => {
-    assert.throws(
-      () => downstreamFromForm(form([[ACCESS_MARKER, '1'], [ACCESS_FIELD, 'administer']]), 'viewer', 'property'),
-      DownstreamChoiceError,
-    );
+  test('administer makes the grant admin, which carries no list', () => {
+    const d = downstreamFromForm(form(ticks('administer', 'yield.view')), 'viewer', 'portfolio');
+    assert.deepEqual(d, { downstream: { inspiredrev: 'admin' }, downstreamAccess: {} });
+  });
+
+  test('administer on a property grant is refused, and so is a tick that does not exist', () => {
+    assert.throws(() => downstreamFromForm(form(ticks('administer')), 'viewer', 'property'), DownstreamChoiceError);
+    assert.throws(() => downstreamFromForm(form(ticks('author')), 'viewer', 'property'), /no access called "author"/);
   });
 });
