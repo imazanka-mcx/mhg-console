@@ -627,28 +627,32 @@ problem — and it is the only Inspire role that can stand up a property. Owner 
 A/R, so the link breaks the rule on purpose. It retires when Inspire takes its roles
 from grants (§4 step 5).
 
-**InspiredREV access is picked per grant (2026-12-11).** The InspiredREV column above
-is only where the People form starts. Any console role may be given any InspiredREV
-access — a strong front desk agent covering a weekend may need to edit rates — so the
-form shows InspiredREV as a checkbox list, not a role picker:
+**InspiredREV access is picked per grant, module by module (2026-12-11).** The
+InspiredREV column above is only where the People form starts. Any console role may be
+given any InspiredREV access — a strong front desk agent covering a weekend may need to
+edit rates — so the form shows InspiredREV as a grid, not a role picker: View and Edit
+for each of rates, inventory, restrictions, yield, channels and partner companies, plus
+"Author partner (LNR) rates only" and "Administer InspiredREV" (portfolio grants only).
 
-| Checkbox | InspiredREV roles that have it |
-|---|---|
-| View inventory, restrictions, yield and channels | readonly, auditor, revenue_manager, admin |
-| Author partner (LNR) rates | sales, revenue_manager, admin |
-| Edit rates, inventory, restrictions, yield and channels | revenue_manager, admin |
-| Administer InspiredREV (portfolio grants only) | admin |
+The ticks are InspiredREV's own permission keys (`inventory.edit`, `yield.view`,
+`rates.partner`, `partners.edit`, …; mhg-inspiredrev `src/lib/rbac.ts`), and
+InspiredREV enforces them grant by grant: revenue-manager authority at one hotel and
+read-only across a group are two grants, each doing only what it says. Edit brings view;
+editing rates brings partner rates and the partner list. The form shows those locked.
 
-InspiredREV holds one role per person, so the ticks become the narrowest role that
-covers them (`inspiredrevRoleFor`), and the form shows locked what that role brings
-along — ticking View and partner rates together gives `revenue_manager`. Where two
-roles tie, the console role's default wins, so an Auditor stays `auditor`. It is safe
-because no InspiredREV role carries a console permission or is `org`-tier; `admin`
-ignores InspiredREV's grants and sees every hotel, so it is refused below portfolio.
+Each grant stores its list on its `grant_downstream` row (`access`) and the people
+stream sends it as the grant's `access` — InspiredREV only, and only when non-empty. An
+empty list means "what the InspiredREV role gives", which is every grant made before
+this. The grant is still sent with one InspiredREV role: the covering role that adds the
+least authority beyond the ticks (`inspiredrevRoleFor` — a rates viewer is `readonly`,
+not `sales`), with the console role's default winning a tie. InspiredREV shows that
+role, and an InspiredREV that predates per-module access goes by it alone, so deploy
+InspiredREV's side first. Administer makes the grant InspiredREV `admin`, which ignores
+grants and sees every hotel, so it is refused below portfolio and carries no list.
+
+It is safe because no InspiredREV role carries a console permission or is `org`-tier.
 Nothing ticked writes no `inspiredrev` row, which the people stream reads as no access
-(every console role links Inspire, so the grant still has rows). No new table: the
-grant still records one InspiredREV role. Per-module access would need InspiredREV to
-hold more than one role per person.
+(every console role links Inspire, so the grant still has rows).
 
 **Ownership is not corporate.** A principal of a hotel's ownership group gets
 `property_owner` at that hotel: GM-level in Inspire, never `corporate_admin`, and the
@@ -697,7 +701,8 @@ InspiredREV with the same email and password.
 - The payload (`Person` in `src/shell/contract.ts`, copied verbatim to both consumers):
   email, name, status, bcrypt hash, version, and **this consumer's grants only**, already
   translated — `{ scope, ref, role }` with `ref` a group id or a registry propertyId,
-  never an inn code. Plaintext passwords never travel; the contract refuses anything that
+  never an inn code. An InspiredREV grant may also carry `access`, its per-module list
+  (§2.7); it is optional, so adding it did not change `PEOPLE_CONTRACT`. Plaintext passwords never travel; the contract refuses anything that
   is not a bcrypt hash.
 
 **When it fires.** `grantAccess`, `revokeGrant`, a password change here or downstream.

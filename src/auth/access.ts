@@ -2,7 +2,7 @@ import { prisma } from '../db.ts';
 import { groupIdsForProperty, resolveProperty } from '../groups/groups.ts';
 import { ScopeViolation, covers, firewallViolations, isLive, type Scope } from './scope.ts';
 import { roleByKey } from './catalog.ts';
-import { resolveDownstream, type Consumer } from './consumer-roles.ts';
+import { downstreamAccessFor, resolveDownstream, type Consumer } from './consumer-roles.ts';
 import { publishPeople } from '../people/publish.ts';
 import { holdsConsoleRole } from '../people/translate.ts';
 
@@ -93,6 +93,12 @@ export interface GrantInput {
    * Omitted consumers take the role's default.
    */
   downstream?: Partial<Record<Consumer, string>>;
+  /**
+   * InspiredREV only: what the grant may do there, module by module
+   * (`inventory.edit`, `yield.view`, …). Empty or omitted means what its
+   * InspiredREV role gives.
+   */
+  downstreamAccess?: Partial<Record<Consumer, string[]>>;
   /** false to batch: the caller publishes once for many grants (the import). */
   publish?: boolean;
 }
@@ -138,6 +144,11 @@ export async function grantAccess(input: GrantInput) {
     input.downstream ?? {},
     input.scope,
   );
+  const access: Partial<Record<Consumer, string[]>> = {};
+  for (const [consumer, list] of Object.entries(input.downstreamAccess ?? {}) as [Consumer, string[]][]) {
+    const checked = downstreamAccessFor(consumer, downstream[consumer], list);
+    if (checked.length) access[consumer] = checked;
+  }
 
   let scopeRef = input.scope === 'portfolio' ? null : (input.scopeRef?.trim() || null);
   if (input.scope !== 'portfolio' && !scopeRef) {
@@ -171,7 +182,11 @@ export async function grantAccess(input: GrantInput) {
       grantedById: input.grantedById,
       reason: input.reason,
       downstream: {
-        create: Object.entries(downstream).map(([consumer, consumerRole]) => ({ consumer, consumerRole })),
+        create: Object.entries(downstream).map(([consumer, consumerRole]) => ({
+          consumer,
+          consumerRole,
+          access: access[consumer as Consumer] ?? [],
+        })),
       },
     },
   });
@@ -188,6 +203,7 @@ export async function grantAccess(input: GrantInput) {
         scope: input.scope,
         scopeRef,
         downstream,
+        ...(Object.keys(access).length ? { downstreamAccess: access } : {}),
         reason: input.reason,
       },
     },

@@ -38,6 +38,35 @@ describe('translating grants for each consumer (docs/01 §2.8)', () => {
     assert.deepEqual(t.inspiredrev, [{ scope: 'property', ref: 'prop-1', role: 'readonly' }]);
   });
 
+  test('an InspiredREV list goes out with its grant, to InspiredREV only', () => {
+    const t = translateGrants([
+      {
+        scope: 'property',
+        ref: 'prop-1',
+        roleKey: 'gm',
+        downstream: [
+          { consumer: 'inspire', consumerRole: 'gm', access: [] },
+          { consumer: 'inspiredrev', consumerRole: 'revenue_manager', access: ['inventory.view', 'inventory.edit'] },
+        ],
+      },
+    ]);
+    assert.deepEqual(t.inspire, [{ scope: 'property', ref: 'prop-1', role: 'gm' }]);
+    assert.deepEqual(t.inspiredrev, [
+      { scope: 'property', ref: 'prop-1', role: 'revenue_manager', access: ['inventory.view', 'inventory.edit'] },
+    ]);
+  });
+
+  test('two grants at one hotel that differ only in their list both go out', () => {
+    const at = (access: string[]) => ({
+      scope: 'property' as const,
+      ref: 'prop-1',
+      roleKey: 'gm',
+      downstream: [{ consumer: 'inspiredrev', consumerRole: 'readonly', access }],
+    });
+    const t = translateGrants([at(['yield.view']), at(['channels.view']), at(['yield.view'])]);
+    assert.equal(t.inspiredrev.length, 2);
+  });
+
   test('a role with no link to a consumer sends nothing there', () => {
     const t = translateGrants([{ scope: 'property', ref: 'prop-1', roleKey: 'front_desk', downstream: [] }]);
     assert.equal(t.inspire.length, 1);
@@ -122,6 +151,14 @@ describe('the people contract', () => {
   test('a portfolio grant must have no ref, and only it', () => {
     assert.ok(personProblem({ ...person, grants: [{ scope: 'portfolio', ref: 'x', role: 'admin' }] }));
     assert.ok(personProblem({ ...person, grants: [{ scope: 'property', ref: '', role: 'gm' }] }));
+  });
+
+  test('a grant may carry an access list of strings, and nothing else there', () => {
+    const g = { scope: 'property' as const, ref: 'prop-1', role: 'readonly' };
+    assert.equal(personProblem({ ...person, grants: [{ ...g, access: ['yield.view'] }] }), null);
+    assert.equal(personProblem({ ...person, grants: [{ ...g, access: [] }] }), null);
+    assert.match(personProblem({ ...person, grants: [{ ...g, access: 'yield.view' as unknown as string[] }] }) ?? '', /access/);
+    assert.match(personProblem({ ...person, grants: [{ ...g, access: [3] as unknown as string[] }] }) ?? '', /access/);
   });
 
   test('batches must ascend and stay within `through`', () => {
