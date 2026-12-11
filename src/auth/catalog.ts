@@ -231,7 +231,7 @@ export const ROLES: RoleSeed[] = [
   {
     key: 'front_desk',
     name: 'Front desk',
-    description: 'Reservations, check-in and folio posting at one hotel. No InspiredREV access.',
+    description: 'Reservations, check-in and folio posting at one hotel. No InspiredREV access unless it is ticked on the grant.',
     version: 1,
     assignableAt: ['property'],
     permissions: ['folio.post'],
@@ -242,7 +242,7 @@ export const ROLES: RoleSeed[] = [
   {
     key: 'housekeeping',
     name: 'Housekeeping',
-    description: 'Room status and task sheets at one hotel. No InspiredREV access.',
+    description: 'Room status and task sheets at one hotel. No InspiredREV access unless it is ticked on the grant.',
     version: 1,
     assignableAt: ['property'],
     permissions: [],

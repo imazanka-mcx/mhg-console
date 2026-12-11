@@ -6,7 +6,12 @@ import {
   CONSUMERS,
   CONSUMER_ROLES,
   DownstreamChoiceError,
+  INSPIREDREV_ACCESSES,
+  INSPIREDREV_ROLE_ACCESS,
+  NO_ACCESS,
   allowedRoles,
+  inspiredrevAccessOf,
+  inspiredrevRoleFor,
   consumerRole,
   resolveDownstream,
   validateLinks,
@@ -100,17 +105,101 @@ describe('what a grant becomes downstream', () => {
     });
   });
 
-  test('a choice the link does not allow is refused', () => {
-    assert.throws(() => resolveDownstream(gm, { inspiredrev: 'admin' }), DownstreamChoiceError);
+  test('an Inspire choice the link does not allow is refused', () => {
     assert.throws(() => resolveDownstream(gm, { inspire: 'corporate_admin' }), DownstreamChoiceError);
+    assert.throws(() => resolveDownstream(gm, { inspire: 'front_desk' }), DownstreamChoiceError);
   });
 
-  test('a choice for an app the role does not reach is refused', () => {
-    assert.throws(() => resolveDownstream(frontDesk, { inspiredrev: 'readonly' }), /no access in inspiredrev/);
+  test('an Inspire choice for a role that does not reach it is refused', () => {
+    const roleWithoutInspire = { key: 'x', links: { inspiredrev: { role: 'readonly' } } };
+    assert.throws(() => resolveDownstream(roleWithoutInspire, { inspire: 'readonly' }), /no access in inspire/);
   });
 
-  test('an app the role does not reach is absent, not empty', () => {
+  test('an app the role does not reach by default is absent, not empty', () => {
     assert.deepEqual(resolveDownstream(frontDesk), { inspire: 'front_desk' });
+  });
+});
+
+describe('InspiredREV access is picked per grant, whatever the role', () => {
+  const gm = ROLES.find((r) => r.key === 'gm')!;
+  const frontDesk = ROLES.find((r) => r.key === 'front_desk')!;
+
+  test('a front desk agent can be given rate authoring at their hotel', () => {
+    assert.deepEqual(resolveDownstream(frontDesk, { inspiredrev: 'revenue_manager' }, 'property'), {
+      inspire: 'front_desk',
+      inspiredrev: 'revenue_manager',
+    });
+  });
+
+  test('NO_ACCESS takes InspiredREV away from a role that has it by default', () => {
+    assert.deepEqual(resolveDownstream(gm, { inspiredrev: NO_ACCESS }, 'property'), { inspire: 'gm' });
+  });
+
+  test('a role InspiredREV does not have is refused', () => {
+    assert.throws(() => resolveDownstream(gm, { inspiredrev: 'night_manager' }, 'property'), DownstreamChoiceError);
+  });
+
+  test('InspiredREV admin sees every hotel, so it rides only a portfolio grant', () => {
+    assert.throws(() => resolveDownstream(gm, { inspiredrev: 'admin' }, 'property'), /only given on a portfolio grant/);
+    const viewer = ROLES.find((r) => r.key === 'viewer')!;
+    assert.throws(() => resolveDownstream(viewer, { inspiredrev: 'admin' }, 'group'), DownstreamChoiceError);
+    assert.equal(resolveDownstream(viewer, { inspiredrev: 'admin' }, 'portfolio').inspiredrev, 'admin');
+  });
+
+  test('opening InspiredREV to every role is safe: nothing there carries a permission or is org-wide', () => {
+    for (const r of CONSUMER_ROLES.filter((x) => x.consumer === 'inspiredrev')) {
+      assert.deepEqual(r.carries, [], `inspiredrev ${r.key} carries something`);
+      assert.equal(r.tier, 'property', `inspiredrev ${r.key} is org-wide`);
+    }
+  });
+
+  test('every InspiredREV role has its checkboxes, and every checkbox exists', () => {
+    const roles = CONSUMER_ROLES.filter((x) => x.consumer === 'inspiredrev').map((r) => r.key).sort();
+    assert.deepEqual(Object.keys(INSPIREDREV_ROLE_ACCESS).sort(), roles);
+    const keys = INSPIREDREV_ACCESSES.map((a) => a.key);
+    for (const list of Object.values(INSPIREDREV_ROLE_ACCESS)) {
+      for (const a of list) assert.ok(keys.includes(a), `unknown access ${a}`);
+    }
+  });
+
+  test('every console role links Inspire, so a grant with no InspiredREV row still has rows', () => {
+    // translate.ts falls back to the default only for a grant with no rows at
+    // all. Unticking InspiredREV must not land there and come back as access.
+    for (const role of ROLES) assert.ok(role.links.inspire, `${role.key} has no Inspire link`);
+  });
+});
+
+describe('ticks → the one role InspiredREV holds', () => {
+  test('nothing ticked is no access', () => {
+    assert.equal(inspiredrevRoleFor([]), null);
+  });
+
+  test('each single tick becomes the narrowest role that has it', () => {
+    assert.equal(inspiredrevRoleFor(['view']), 'readonly');
+    assert.equal(inspiredrevRoleFor(['partner_rates']), 'sales');
+    assert.equal(inspiredrevRoleFor(['author']), 'revenue_manager');
+    assert.equal(inspiredrevRoleFor(['administer'], { scope: 'portfolio' }), 'admin');
+  });
+
+  test('ticks no smaller role covers become the role that covers them all', () => {
+    assert.equal(inspiredrevRoleFor(['view', 'partner_rates']), 'revenue_manager');
+  });
+
+  test('a tie goes to the console role’s default, so an Auditor stays an auditor', () => {
+    assert.equal(inspiredrevRoleFor(['view'], { preferred: 'auditor' }), 'auditor');
+    assert.equal(inspiredrevRoleFor(['view'], { preferred: 'revenue_manager' }), 'readonly');
+  });
+
+  test('a role’s own ticks give back that role', () => {
+    for (const [role, ticks] of Object.entries(INSPIREDREV_ROLE_ACCESS)) {
+      assert.equal(inspiredrevRoleFor(ticks, { preferred: role, scope: 'portfolio' }), role);
+      assert.deepEqual(inspiredrevAccessOf(role), ticks);
+    }
+  });
+
+  test('administer below portfolio is refused, and so is a tick that does not exist', () => {
+    assert.throws(() => inspiredrevRoleFor(['administer'], { scope: 'property' }), DownstreamChoiceError);
+    assert.throws(() => inspiredrevRoleFor(['edit_everything']), /no access called/);
   });
 });
 

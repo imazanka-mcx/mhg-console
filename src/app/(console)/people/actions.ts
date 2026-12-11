@@ -9,7 +9,8 @@ import { requirePermission } from '../../../auth/actor.ts';
 import { generateTempPassword, hashPassword } from '../../../auth/password.ts';
 import { ROLES } from '../../../auth/catalog.ts';
 import { ScopeViolation, SCOPES } from '../../../auth/scope.ts';
-import { CONSUMERS, DownstreamChoiceError, type Consumer } from '../../../auth/consumer-roles.ts';
+import { DownstreamChoiceError } from '../../../auth/consumer-roles.ts';
+import { downstreamFromForm } from '../../../people/grant-form.ts';
 
 /**
  * Provisioning (docs/01 §2.5).
@@ -79,18 +80,15 @@ export async function inviteAction(
       });
     }
 
-    // Only consumers whose link offers a choice render a picker; the rest take
-    // the default. grantAccess refuses anything the role's link does not allow.
-    const downstream: Partial<Record<Consumer, string>> = {};
-    for (const consumer of CONSUMERS) {
-      const v = String(form.get(`downstream_${consumer}`) ?? '').trim();
-      if (v) downstream[consumer] = v;
-    }
+    // Inspire's picker and InspiredREV's checkboxes. grantAccess refuses
+    // anything the crosswalk does not allow.
+    const scope = input.scope as 'portfolio' | 'group' | 'property';
+    const downstream = downstreamFromForm(form, input.roleKey, scope);
 
     await grantAccess({
       personId: person.id,
       roleKey: input.roleKey,
-      scope: input.scope as 'portfolio' | 'group' | 'property',
+      scope,
       scopeRef: input.scopeRef ?? null,
       grantedById: actor.id,
       reason: input.reason,
