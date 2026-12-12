@@ -845,13 +845,27 @@ a hotel requests a program waiver in InspiredREV. Deciding is only here.
 | Set | Console | Consumer | Status |
 |---|---|---|---|
 | Room types | `/room-types` (request queue), `/room-types/coding`, `/portfolio/[id]/room-types` (edit, onboard, grandfather) | Inspire | built 2026-12-12 |
-| Rate programs and waivers | — | InspiredREV | next |
-| CNR accounts | — | Inspire and InspiredREV each hold a chain-wide list today; merge first | later |
+| Rate programs and waivers | `/rate-programs` (waiver queue, programs, new/edit), `/rate-programs/[id]` (by hotel; revoke, keep alteration) | InspiredREV | built 2026-12-12 |
+| CNR accounts | `/partners` (master list, new/edit, sync to Inspire, adopt Inspire-only rows) | InspiredREV holds the master; Inspire keeps one global row per CNR | built 2026-12-12 |
 | GL chart, integrations, stand-up | — | Inspire | later |
 
 Permissions: `roomtypes.manage` (owner) decides requests and edits a hotel's room
 types — it was corporate_admin-only in Inspire. `standards.manage` keeps the coding
 standard, which widens it from corporate_admin to registrars, who maintain the standard.
+`programs.manage` (owner) writes programs and decides waivers. In InspiredREV anyone
+with `rates.edit` at chain or brand scope could; the console has no corporate revenue
+role yet, so a portfolio revenue director needs one before they can do this here.
+`partners.manage` (owner) edits the CNR master list.
+
+**CNR accounts (2026-12-12).** Maz chose InspiredREV's partner registry as the chain's
+one master list. Inspire still needs a global `Company` row per CNR, because bookings,
+folios, invoices and commission point at it. So a save runs three signed calls, each
+safe to repeat: `partners.save` (InspiredREV, the master), `cnr.upsert` (Inspire, found
+by its new `rev_company_id`), then `partners.link` (InspiredREV links its record to that
+Inspire row at every hotel with Inspire). If a later call fails, the master edit stands
+and **Sync to Inspire** finishes it. Address and commission go only to Inspire;
+InspiredREV's direct-bill firewall never sees them. Neither app edits a CNR from its own
+screens any more. Local (LNR) accounts, direct bill and credit limits stay with hotels.
 
 ### 3.1 Oversight is exception-first
 
