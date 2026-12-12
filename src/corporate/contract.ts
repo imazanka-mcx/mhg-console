@@ -151,3 +151,115 @@ export interface CodingStandardView {
     values: { letter: string; meaning: string; active: boolean }[];
   }[];
 }
+
+// ── InspiredREV: chain and brand rate programs, and their waivers ──────────
+//
+// Programs and waivers stay InspiredREV's records, next to the engine that
+// turns a program into a rate plan at every enrolled hotel. The console writes
+// programs and decides waivers; a hotel still asks for a waiver (opt out, or
+// alter) from InspiredREV's Rates page and can withdraw it there.
+
+export const PROGRAM_OPS = {
+  /** args {} → ProgramsOverview */
+  list: 'programs.list',
+  /** args { programId } → ProgramDetail */
+  detail: 'programs.detail',
+  /** args ProgramInput → Done. No programId = a new program. */
+  save: 'programs.save',
+  /** args {} → WaiverView[] (pending only) */
+  waivers: 'waivers.pending',
+  /** args { waiverId, decision: 'approve' | 'deny', note } → Done */
+  decide: 'waivers.decide',
+  /** args { enrollmentId, note } → Done. The hotel follows the program as written again. */
+  revoke: 'enrollments.revoke',
+  /** args { enrollmentId } → Done. Keep an alteration approved against an older version. */
+  keep: 'enrollments.keep',
+} as const;
+
+export type ProgramKind = 'bar' | 'derived' | 'independent' | 'package';
+export type Rounding = 'none' | 'nearest_100' | 'end_99';
+
+/** How a derived program prices off each hotel's BAR. `value` is cents for
+ *  offset, basis points for percent (−1250 = 12.50% off). */
+export interface DerivationInput {
+  mode: 'offset' | 'percent';
+  value: number;
+  floorCents: number | null;
+  ceilingCents: number | null;
+  rounding: Rounding;
+}
+
+export interface ProgramInput {
+  programId?: string;
+  /** Code, scope, brand and kind are fixed once a program exists. */
+  code: string;
+  name: string;
+  scope: 'chain' | 'brand';
+  brandCode: string | null;
+  kind: ProgramKind;
+  status: 'active' | 'discontinued';
+  derivation: DerivationInput | null;
+  sellStart: string | null;
+  sellEnd: string | null;
+  displayOrder: number;
+}
+
+export interface ProgramView {
+  id: string;
+  code: string;
+  name: string;
+  scope: 'chain' | 'brand';
+  brandCode: string | null;
+  brandName: string | null;
+  kind: ProgramKind;
+  status: 'active' | 'discontinued';
+  derivation: DerivationInput | null;
+  /** "BAR −12.00%", or "Independent: hotel loads values". */
+  price: string;
+  sellStart: string | null;
+  sellEnd: string | null;
+  displayOrder: number;
+  version: number;
+  counts: { enrolled: number; optedOut: number; altered: number };
+}
+
+export interface ProgramsOverview {
+  programs: ProgramView[];
+  brands: { code: string; name: string }[];
+  pendingWaivers: number;
+}
+
+export interface EnrollmentView {
+  id: string;
+  propCode: string;
+  propertyName: string;
+  /** Registry propertyId, or null for a property outside the registry. */
+  propertyId: string | null;
+  status: 'enrolled' | 'opted_out' | 'altered';
+  inScope: boolean;
+  /** One line, e.g. "BAR −15.00%; sells 2027-01-01 → …". Empty unless altered. */
+  alteration: string;
+  /** Altered against an older version of the program: corporate should look again. */
+  needsReview: boolean;
+  latestWaiver: { kind: 'opt_out' | 'alteration'; status: string; note: string } | null;
+}
+
+export interface ProgramDetail {
+  program: ProgramView;
+  enrollments: EnrollmentView[];
+}
+
+export interface WaiverView {
+  id: string;
+  kind: 'opt_out' | 'alteration';
+  programId: string;
+  programCode: string;
+  programName: string;
+  propCode: string;
+  propertyName: string;
+  /** What the alteration asks for, in one line. Empty for an opt-out. */
+  requested: string;
+  reason: string;
+  requestedBy: string;
+  createdAt: string;
+}
