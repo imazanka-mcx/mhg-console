@@ -365,9 +365,20 @@ export default async function PropertyPage({ params }: { params: { id: string } 
       </div>
 
 
+      {held.has('roomtypes.manage') ? (
+        <Panel
+          title="Room types"
+          note="Held in Inspire, decided and edited here. The hotel asks for changes from Inspire; corporate approves, edits and onboards."
+        >
+          <Link href={`/portfolio/${property.id}/room-types`} className="text-sm font-medium text-brand-600 hover:underline">
+            {property.code} room types →
+          </Link>
+        </Panel>
+      ) : null}
+
       <Panel
         title="The asset"
-        note="The building and its brand compliance. Console-only — room types and inventory stay in Inspire."
+        note="The building and its brand compliance. Console-only: room types are in the panel above, and inventory stays in Inspire."
       >
         {held.has('property.issue') ? (
           <AssetForm

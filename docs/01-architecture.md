@@ -818,6 +818,41 @@ sets the tone.
 corporate-only **MHG Corporate** group; nothing new crosses the wire. Revisit only if a
 second PMS ever needs the same coding standard or chart.
 
+**Superseded 2026-12-12 (Maz): every above-property action happens in this app** —
+room-type requests and edits, the coding standard, chain/brand rate programs and their
+waivers, and in time CNR accounts, the GL chart, integrations and stand-up. See §3.2.
+
+### 3.2 Corporate actions on consumer records
+
+The console is the **screen**; the records stay with the app that runs them (Maz chose
+this 2026-12-12 over moving the records here). Room types and the coding standard stay
+in Inspire — InspiredREV and every booking read room types from Inspire, so the Phase 1
+rule "room types come only from Inspire" holds. Rate programs and waivers stay in
+InspiredREV, next to the engine that materializes them.
+
+The console acts through one signed POST per action to the consumer's
+`/api/registry/v1/corporate`, next to its shell receiver and signed with the same
+subscription secret. Shapes are `src/corporate/contract.ts`, copied verbatim to each
+consumer as `src/lib/registry/corporate.ts` (`test/contract-copies.test.ts` diffs them).
+`src/corporate/call.ts` makes the call. Nothing is cached or queued: an action lands in
+the consumer now or is refused with the consumer's reason, so the console always shows
+what the consumer holds. R2 holds: a hotel keeps selling with the console down; only
+corporate decisions wait.
+
+Hotels still **ask** from their own app: a GM submits a room-type request in Inspire,
+a hotel requests a program waiver in InspiredREV. Deciding is only here.
+
+| Set | Console | Consumer | Status |
+|---|---|---|---|
+| Room types | `/room-types` (request queue), `/room-types/coding`, `/portfolio/[id]/room-types` (edit, onboard, grandfather) | Inspire | built 2026-12-12 |
+| Rate programs and waivers | — | InspiredREV | next |
+| CNR accounts | — | Inspire and InspiredREV each hold a chain-wide list today; merge first | later |
+| GL chart, integrations, stand-up | — | Inspire | later |
+
+Permissions: `roomtypes.manage` (owner) decides requests and edits a hotel's room
+types — it was corporate_admin-only in Inspire. `standards.manage` keeps the coding
+standard, which widens it from corporate_admin to registrars, who maintain the standard.
+
 ### 3.1 Oversight is exception-first
 
 Not a report dump — a list that should ideally be empty:

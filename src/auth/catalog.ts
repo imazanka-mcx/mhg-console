@@ -64,7 +64,17 @@ export const PERMISSIONS: PermissionSeed[] = [
   { key: 'org.manage', name: 'Maintain organizations and assign ownership and management', scopeMax: 'portfolio', ownedBy: 'console' },
 
   // ── standards ───────────────────────────────────────────────────────────
-  { key: 'standards.manage', name: 'Edit the brand table and market claims', scopeMax: 'portfolio', ownedBy: 'console' },
+  // standards.manage also keeps the room type coding standard (§3.2), which
+  // the console edits in Inspire.
+  { key: 'standards.manage', name: 'Edit the brand table, market claims and room type coding standard', scopeMax: 'portfolio', ownedBy: 'console' },
+
+  // ── corporate actions on consumer records (§3.2) ────────────────────────
+  // Every above-property action happens here (Maz, 2026-12-12); the records
+  // stay with the app that runs them and the console acts through a signed
+  // call. Deciding a hotel's room-type request, or editing its room types
+  // directly, was corporate_admin-only in Inspire, so it is the owner's alone
+  // until someone chooses to hand it to another role.
+  { key: 'roomtypes.manage', name: 'Decide room type requests and edit hotels’ room types', scopeMax: 'portfolio', ownedBy: 'console' },
 
   // ── property-capped, enforced downstream ────────────────────────────────
   // These are the firewall's reason for existing (docs/29 §3). The console owns
@@ -97,6 +107,7 @@ export const ROLES: RoleSeed[] = [
       'people.read',
       'people.manage',
       'standards.manage',
+      'roomtypes.manage',
     ],
     links: {
       inspire: {
