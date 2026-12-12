@@ -342,9 +342,9 @@ DATABASE_URL="…" DIRECT_URL="…" REGISTRY_SHELL_SECRET="…" npm run people:i
 The dry run lists who comes across and who is skipped. Afterwards everyone appears on
 People under On property, and `npm run people -- subscribers` shows both apps current.
 
-## 11. Corporate actions from the console — room types and rate programs (docs/01 §3.2)
+## 11. Corporate actions from the console — room types, rate programs, CNR companies (docs/01 §3.2)
 
-No migrations anywhere. Order:
+No migrations for room types or rate programs (CNR adds one to Inspire, below). Order:
 
 1. Deploy **Inspire and InspiredREV first** — each gains `POST /api/registry/v1/corporate`.
    Until they have, the console's Room types and Rate programs pages say the app doesn't
@@ -360,3 +360,9 @@ No migrations anywhere. Order:
 Nothing new to configure: the console finds Inspire through its shell subscription
 URL and signs with the same secret. A console person's decisions are credited to
 their Inspire account when the people stream made one; the audit row names them either way.
+
+**CNR partner companies (`/partners`, added 2026-12-12).** Same order. Inspire gains one
+additive column, `company.rev_company_id`, applied by its build (`scripts/migrate-deploy.mjs`);
+InspiredREV has no migration. The seed also gives the owner `partners.manage`. Fresh
+install, so there is nothing to move: once live, add CNRs in the console; any global
+company Inspire already has shows under **Only in Inspire** with **Add to master list**.
