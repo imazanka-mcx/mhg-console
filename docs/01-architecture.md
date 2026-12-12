@@ -845,13 +845,16 @@ a hotel requests a program waiver in InspiredREV. Deciding is only here.
 | Set | Console | Consumer | Status |
 |---|---|---|---|
 | Room types | `/room-types` (request queue), `/room-types/coding`, `/portfolio/[id]/room-types` (edit, onboard, grandfather) | Inspire | built 2026-12-12 |
-| Rate programs and waivers | — | InspiredREV | next |
+| Rate programs and waivers | `/rate-programs` (waiver queue, programs, new/edit), `/rate-programs/[id]` (by hotel; revoke, keep alteration) | InspiredREV | built 2026-12-12 |
 | CNR accounts | — | Inspire and InspiredREV each hold a chain-wide list today; merge first | later |
 | GL chart, integrations, stand-up | — | Inspire | later |
 
 Permissions: `roomtypes.manage` (owner) decides requests and edits a hotel's room
 types — it was corporate_admin-only in Inspire. `standards.manage` keeps the coding
 standard, which widens it from corporate_admin to registrars, who maintain the standard.
+`programs.manage` (owner) writes programs and decides waivers. In InspiredREV anyone
+with `rates.edit` at chain or brand scope could; the console has no corporate revenue
+role yet, so a portfolio revenue director needs one before they can do this here.
 
 ### 3.1 Oversight is exception-first
 

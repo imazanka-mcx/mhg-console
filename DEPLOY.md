@@ -342,14 +342,16 @@ DATABASE_URL="…" DIRECT_URL="…" REGISTRY_SHELL_SECRET="…" npm run people:i
 The dry run lists who comes across and who is skipped. Afterwards everyone appears on
 People under On property, and `npm run people -- subscribers` shows both apps current.
 
-## 11. Corporate actions from the console — room types (docs/01 §3.2)
+## 11. Corporate actions from the console — room types and rate programs (docs/01 §3.2)
 
-No migrations on either side. Order:
+No migrations anywhere. Order:
 
-1. Deploy **Inspire first** — it gains `POST /api/registry/v1/corporate`. Until it
-   has, the console's Room types pages say Inspire doesn't take corporate actions yet.
+1. Deploy **Inspire and InspiredREV first** — each gains `POST /api/registry/v1/corporate`.
+   Until they have, the console's Room types and Rate programs pages say the app doesn't
+   take corporate actions yet. InspiredREV needs `REGISTRY_SHELL_SECRET` (it already has
+   it for the shell stream) and a shell subscription row on the console.
 2. Deploy the console, then seed production so the owner role picks up
-   `roomtypes.manage` (the seed bumps the role's version):
+   `roomtypes.manage` and `programs.manage` (the seed bumps the role's version):
 
    ```bash
    DATABASE_URL="<console prod pooled>" DIRECT_URL="<console prod direct>" npm run db:seed

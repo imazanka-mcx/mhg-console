@@ -75,6 +75,11 @@ export const PERMISSIONS: PermissionSeed[] = [
   // directly, was corporate_admin-only in Inspire, so it is the owner's alone
   // until someone chooses to hand it to another role.
   { key: 'roomtypes.manage', name: 'Decide room type requests and edit hotels’ room types', scopeMax: 'portfolio', ownedBy: 'console' },
+  // Chain and brand rate programs live in InspiredREV, next to the engine that
+  // turns them into plans; writing them and deciding hotels' waivers is done
+  // here. Owner only for now: InspiredREV gave it to anyone with rates.edit at
+  // chain or brand scope, and the console has no corporate revenue role yet.
+  { key: 'programs.manage', name: 'Write chain and brand rate programs and decide waivers', scopeMax: 'portfolio', ownedBy: 'console' },
 
   // ── property-capped, enforced downstream ────────────────────────────────
   // These are the firewall's reason for existing (docs/29 §3). The console owns
@@ -108,6 +113,7 @@ export const ROLES: RoleSeed[] = [
       'people.manage',
       'standards.manage',
       'roomtypes.manage',
+      'programs.manage',
     ],
     links: {
       inspire: {

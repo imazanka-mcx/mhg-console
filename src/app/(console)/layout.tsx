@@ -24,6 +24,8 @@ const SECTIONS = [
   // Decided here, held in Inspire (docs/01 §3.2). The coding standard tab alone
   // is enough reason to show it, so it opens for either permission.
   { href: '/room-types', label: 'Room types', needs: ['roomtypes.manage', 'standards.manage'] },
+  // Held in InspiredREV, written and decided here (docs/01 §3.2).
+  { href: '/rate-programs', label: 'Rate programs', needs: 'programs.manage' },
   { href: '/oversight', label: 'Oversight', needs: null },
   { href: '/standards', label: 'Standards', needs: null },
 ] as const satisfies readonly { href: string; label: string; needs: string | readonly string[] | null }[];
