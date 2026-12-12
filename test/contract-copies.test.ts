@@ -23,3 +23,18 @@ for (const repo of ['mhotels-inspire', 'mhg-inspiredrev']) {
     );
   });
 }
+
+/** The corporate contract (docs/01 §3.2) is copied the same way. */
+const corporate = readFileSync(resolve('src/corporate/contract.ts'), 'utf8');
+
+for (const repo of ['mhotels-inspire', 'mhg-inspiredrev']) {
+  const copy = resolve('..', repo, 'src/lib/registry/corporate.ts');
+  // InspiredREV takes its copy with the rate-program PR; until then absence is not drift.
+  test(`${repo} carries an identical copy of the corporate contract`, { skip: !existsSync(copy) && `${repo} has no corporate contract yet` }, () => {
+    assert.equal(
+      readFileSync(copy, 'utf8'),
+      corporate,
+      `${repo}/src/lib/registry/corporate.ts has drifted — copy src/corporate/contract.ts over it.`,
+    );
+  });
+}

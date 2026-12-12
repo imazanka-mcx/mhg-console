@@ -14,8 +14,11 @@ export function ModalButton({
   label,
   labelledBy,
   children,
+  quiet = false,
 }: {
   label: string;
+  /** A text link instead of the primary button — for a per-row action in a table. */
+  quiet?: boolean;
   /** id of the heading inside the dialog, for aria-labelledby. */
   labelledBy: string;
   children: (close: () => void) => ReactNode;
@@ -29,7 +32,11 @@ export function ModalButton({
       <button
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="shrink-0 rounded bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700"
+        className={
+          quiet
+            ? 'text-xs font-medium text-brand-600 underline-offset-2 hover:underline'
+            : 'shrink-0 rounded bg-brand-600 px-4 py-2 text-sm font-medium text-white hover:bg-brand-700'
+        }
       >
         {label}
       </button>

@@ -341,3 +341,20 @@ DATABASE_URL="…" DIRECT_URL="…" REGISTRY_SHELL_SECRET="…" npm run people:i
 
 The dry run lists who comes across and who is skipped. Afterwards everyone appears on
 People under On property, and `npm run people -- subscribers` shows both apps current.
+
+## 11. Corporate actions from the console — room types (docs/01 §3.2)
+
+No migrations on either side. Order:
+
+1. Deploy **Inspire first** — it gains `POST /api/registry/v1/corporate`. Until it
+   has, the console's Room types pages say Inspire doesn't take corporate actions yet.
+2. Deploy the console, then seed production so the owner role picks up
+   `roomtypes.manage` (the seed bumps the role's version):
+
+   ```bash
+   DATABASE_URL="<console prod pooled>" DIRECT_URL="<console prod direct>" npm run db:seed
+   ```
+
+Nothing new to configure: the console finds Inspire through its shell subscription
+URL and signs with the same secret. A console person's decisions are credited to
+their Inspire account when the people stream made one; the audit row names them either way.

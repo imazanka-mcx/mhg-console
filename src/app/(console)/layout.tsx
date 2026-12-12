@@ -21,9 +21,12 @@ const SECTIONS = [
   { href: '/groups', label: 'Groups', needs: 'group.read' },
   { href: '/organizations', label: 'Organizations', needs: 'org.read' },
   { href: '/people', label: 'People', needs: 'people.read' },
+  // Decided here, held in Inspire (docs/01 §3.2). The coding standard tab alone
+  // is enough reason to show it, so it opens for either permission.
+  { href: '/room-types', label: 'Room types', needs: ['roomtypes.manage', 'standards.manage'] },
   { href: '/oversight', label: 'Oversight', needs: null },
   { href: '/standards', label: 'Standards', needs: null },
-] as const;
+] as const satisfies readonly { href: string; label: string; needs: string | readonly string[] | null }[];
 
 export default async function ConsoleLayout({ children }: { children: React.ReactNode }) {
   const actor = await currentActor();
@@ -43,7 +46,8 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
         <ul className="flex-1 space-y-0.5 p-2">
           {SECTIONS.map((s) => {
             const built = s.needs !== null;
-            const allowed = built && held.has(s.needs);
+            const needs: readonly string[] = s.needs === null ? [] : typeof s.needs === 'string' ? [s.needs] : s.needs;
+            const allowed = built && needs.some((n) => held.has(n));
             // Unbuilt sections stay out of the nav until they exist.
             if (!built) return null;
             if (!allowed) {
