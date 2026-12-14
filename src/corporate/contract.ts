@@ -263,3 +263,90 @@ export interface WaiverView {
   requestedBy: string;
   createdAt: string;
 }
+
+// ── CNR partner companies: one master list ──────────────────────────────────
+//
+// InspiredREV's partner registry is the one master list of chain-wide (CNR)
+// companies (Maz, 2026-12-12), and the console is where it is edited. Every
+// save goes to InspiredREV first, then to Inspire (which keeps one global
+// company row that every hotel books against), and then InspiredREV links its
+// record to that Inspire row at every hotel. Each step can be repeated
+// safely, so a failed step is fixed by saving or syncing again.
+//
+// The direct-bill firewall still holds (mhg-inspiredrev docs/01 §3): InspiredREV
+// never receives commission or an address, and nothing here carries direct
+// bill, a credit limit or any receivable. Those stay with each hotel in
+// Inspire. The one receivable fact allowed is the pastDue120 count.
+// Local (LNR) companies stay with each hotel.
+
+export const PARTNER_OPS = {
+  /** InspiredREV. args {} → CnrView[] */
+  list: 'partners.list',
+  /** InspiredREV. args CnrInput → CnrSaved */
+  save: 'partners.save',
+  /** InspiredREV. args { companyId, inspireCompanyId } → Done. Links at every hotel. */
+  link: 'partners.link',
+  /** Inspire. args {} → InspireCnrView[] (every global company) */
+  inspireList: 'cnr.list',
+  /** Inspire. args InspireCnrInput → InspireCnrSaved */
+  inspireUpsert: 'cnr.upsert',
+} as const;
+
+export type PartnerType = 'corporate' | 'travel_agent' | 'wholesaler_ota' | 'group_other';
+
+/** What the master list holds about a CNR company. */
+export interface CnrFields {
+  name: string;
+  type: PartnerType;
+  /** Contract, IATA or account number. Used to match records, so keep it stable. */
+  accountNo: string;
+  contactName: string;
+  contactEmail: string;
+  contactPhone: string;
+  notes: string;
+  active: boolean;
+}
+
+export interface CnrInput extends CnrFields {
+  /** Absent = a new company. */
+  companyId?: string;
+}
+
+export interface CnrView extends CnrFields {
+  id: string;
+  /** The Inspire company this record is linked to, if any hotel has a link. */
+  inspireCompanyId: string | null;
+  /** Hotels with an Inspire key, and how many of them are linked to inspireCompanyId. */
+  hotels: number;
+  linked: number;
+  /** Hotels where Inspire reports an item 120+ days past due. */
+  pastDue120: number;
+}
+
+export interface CnrSaved extends Done {
+  companyId: string;
+  inspireCompanyId: string | null;
+}
+
+/** The address and commission live only in Inspire. */
+export interface InspireOnlyFields {
+  address: { line: string; city: string; state: string; postal: string };
+  /** Travel-agent commission in basis points (1000 = 10%), or null for none. */
+  commissionBps: number | null;
+}
+
+export interface InspireCnrInput extends CnrFields, InspireOnlyFields {
+  /** The master record's id. Inspire keeps it on its row, so a repeat finds the same row. */
+  revCompanyId: string;
+  /** Adopt this existing Inspire global company, when there is one to keep. */
+  inspireCompanyId?: string;
+}
+
+export interface InspireCnrView extends CnrFields, InspireOnlyFields {
+  id: string;
+  revCompanyId: string | null;
+}
+
+export interface InspireCnrSaved extends Done {
+  inspireCompanyId: string;
+}

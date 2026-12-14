@@ -1,7 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { CORPORATE_CONTRACT, corporateCallProblem, corporateUrlFor } from '../src/corporate/contract.ts';
+import {
+  CORPORATE_CONTRACT,
+  PARTNER_OPS,
+  PROGRAM_OPS,
+  ROOM_TYPE_OPS,
+  corporateCallProblem,
+  corporateUrlFor,
+} from '../src/corporate/contract.ts';
 
 const actor = { personId: 'p1', name: 'Maz', email: 'maz@example.test' };
 
@@ -20,4 +27,9 @@ test('malformed calls are named', () => {
   assert.match(corporateCallProblem({ contract: CORPORATE_CONTRACT, op: '', actor, args: {} }) ?? '', /op missing/);
   assert.match(corporateCallProblem({ contract: CORPORATE_CONTRACT, op: 'x', actor: { ...actor, email: '' }, args: {} }) ?? '', /actor\.email/);
   assert.match(corporateCallProblem({ contract: CORPORATE_CONTRACT, op: 'x', actor, args: [] }) ?? '', /args/);
+});
+
+test('every corporate op name is unique across sets', () => {
+  const ops = [...Object.values(ROOM_TYPE_OPS), ...Object.values(PROGRAM_OPS), ...Object.values(PARTNER_OPS)];
+  assert.equal(new Set(ops).size, ops.length);
 });
