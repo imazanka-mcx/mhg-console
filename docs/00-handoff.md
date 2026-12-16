@@ -78,8 +78,12 @@ First-time setup of a fresh database:
 ```bash
 npx prisma migrate dev --name init
 npm run db:seed                                   # role + permission catalog
-npm run sunrise -- --email you@… --name "Your Name" --confirm
+npm run sunrise -- --email mhg@mazcoenterprises.com --name "Corporate" --confirm
 ```
+
+The sunrise owner is the base admin across the ecosystem: `mhg@mazcoenterprises.com`
+is also the account Inspire and InspiredREV seed as their admin, so the people stream
+links the three by email. Everyone else is provisioned on People.
 
 Other commands:
 

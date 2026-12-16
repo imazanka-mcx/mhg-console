@@ -1,7 +1,7 @@
 /**
  * Sunrise — create the first account (docs/01 §2).
  *
- *   npm run sunrise -- --email maz@mazcoenterprises.com --name "Maz" --confirm
+ *   npm run sunrise -- --email mhg@mazcoenterprises.com --name "Corporate" --confirm
  *
  * Every other account in this system is provisioned by someone who already has
  * access. This one cannot be, so it is made here: one person, one portfolio-
