@@ -376,6 +376,14 @@ export default async function PropertyPage({ params }: { params: { id: string } 
         </Panel>
       ) : null}
 
+      {held.has('integrations.manage') ? (
+        <Panel title="Integrations" note="Keys other systems use to call this hotel’s Inspire, and the webhooks Inspire sends.">
+          <Link href={`/portfolio/${property.id}/integrations`} className="text-sm font-medium text-brand-600 hover:underline">
+            {property.code} keys and webhooks →
+          </Link>
+        </Panel>
+      ) : null}
+
       <Panel
         title="The asset"
         note="The building and its brand compliance. Console-only: room types are in the panel above, and inventory stays in Inspire."

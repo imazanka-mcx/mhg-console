@@ -90,6 +90,13 @@ export const PERMISSIONS: PermissionSeed[] = [
   // now, like programs.manage. It never reaches direct bill or credit: those
   // stay property-capped below.
   { key: 'partners.manage', name: 'Edit the CNR partner company master list', scopeMax: 'portfolio', ownedBy: 'console' },
+  // The last corporate screens from Inspire (§3.2, 2026-12-16), records kept in
+  // Inspire. Owner only for now. gl.manage is the org chart and org-wide
+  // mappings; a GM keeps their hotel's overrides in Inspire. integrations.manage
+  // hands out machine keys and webhook secrets, so it stays narrow on purpose.
+  { key: 'gl.manage', name: 'Edit the GL chart and org-wide GL mappings', scopeMax: 'portfolio', ownedBy: 'console' },
+  { key: 'integrations.manage', name: 'Issue integration keys and webhooks at a hotel', scopeMax: 'portfolio', ownedBy: 'console' },
+  { key: 'property.standup', name: 'Stand up a hotel in Inspire', scopeMax: 'portfolio', ownedBy: 'console' },
 
   // ── property-capped, enforced downstream ────────────────────────────────
   // These are the firewall's reason for existing (docs/29 §3). The console owns
@@ -125,6 +132,9 @@ export const ROLES: RoleSeed[] = [
       'roomtypes.manage',
       'programs.manage',
       'partners.manage',
+      'gl.manage',
+      'integrations.manage',
+      'property.standup',
     ],
     links: {
       inspire: {
