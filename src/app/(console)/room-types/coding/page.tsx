@@ -23,7 +23,7 @@ export default async function CodingStandardPage() {
   const reply = await callConsumer<CodingStandardView>('inspire', ROOM_TYPE_OPS.coding, actor);
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <RoomTypeTabs current="coding" canDecide={held.has('roomtypes.manage')} canCode />
       {!reply.ok ? (
         <Unreachable error={reply.error} />

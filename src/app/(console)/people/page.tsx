@@ -184,7 +184,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Searc
   const filtered = Boolean(q || status || at);
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="flex items-start justify-between gap-6">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">People</h1>

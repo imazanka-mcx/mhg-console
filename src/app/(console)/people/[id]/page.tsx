@@ -71,7 +71,7 @@ export default async function PersonPage({ params }: { params: { id: string } })
   const closed = shown.filter((g) => g.effectiveTo !== null);
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <Link href="/people" className="text-sm text-brand-600 hover:underline">← People</Link>
       <div className="mt-2 flex items-baseline justify-between">
         <h1 className="text-2xl font-semibold text-slate-900">{person.name}</h1>

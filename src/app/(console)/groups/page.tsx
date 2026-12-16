@@ -27,7 +27,7 @@ export default async function GroupsPage() {
   const archived = groups.filter((g) => g.archivedAt !== null);
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="flex items-start justify-between gap-6">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Groups</h1>

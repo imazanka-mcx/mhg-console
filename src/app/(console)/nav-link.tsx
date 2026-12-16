@@ -11,9 +11,9 @@ export function NavLink({ href, label }: { href: string; label: string }) {
     <Link
       href={href}
       aria-current={active ? 'page' : undefined}
-      className={`relative block rounded px-3 py-2 text-sm transition-colors hover:bg-nav-hover hover:text-nav-ink ${
+      className={`relative block whitespace-nowrap rounded px-3 py-2 text-sm transition-colors hover:bg-nav-hover hover:text-nav-ink ${
         active
-          ? 'bg-white/10 font-medium text-nav-ink before:absolute before:-left-2 before:inset-y-1.5 before:w-[3px] before:rounded-r before:bg-nav-marker'
+          ? 'bg-white/10 font-medium text-nav-ink md:before:absolute md:before:-left-2 md:before:inset-y-1.5 md:before:w-[3px] md:before:rounded-r md:before:bg-nav-marker'
           : 'text-nav-dim'
       }`}
     >

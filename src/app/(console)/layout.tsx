@@ -48,15 +48,15 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   if (!held.has('people.read') && (await peopleAuthority(actor.id))) held.add('people.read');
 
   return (
-    <div className="flex min-h-screen">
-      <nav className="flex w-56 shrink-0 flex-col bg-nav text-nav-dim">
+    <div className="flex min-h-screen flex-col md:flex-row">
+      <nav className="flex w-full shrink-0 flex-col bg-nav text-nav-dim md:w-56">
         <div className="border-b border-nav-rule px-5 py-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/mhg-monogram-reverse.png" alt="MHG" className="h-6 w-auto" />
           <div className="mt-2 text-xs text-nav-dim">Corporate Console</div>
         </div>
 
-        <ul className="flex-1 space-y-0.5 p-2">
+        <ul className="flex gap-1 overflow-x-auto p-2 md:flex-1 md:flex-col md:gap-0.5 md:overflow-visible">
           {SECTIONS.map((s) => {
             const built = s.needs !== null;
             const needs: readonly string[] = s.needs === null ? [] : typeof s.needs === 'string' ? [s.needs] : s.needs;
@@ -69,19 +69,19 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
               return null;
             }
             return (
-              <li key={s.href}>
+              <li key={s.href} className="shrink-0">
                 <NavLink href={s.href} label={s.label} />
               </li>
             );
           })}
         </ul>
 
-        <div className="border-t border-nav-rule px-4 py-3">
+        <div className="flex items-center gap-3 border-t border-nav-rule px-4 py-3 md:block">
           <Link href="/account" className="block truncate text-xs font-medium text-nav-ink hover:underline">
             {actor.name}
           </Link>
-          <div className="truncate text-xs text-nav-dim">{actor.email}</div>
-          <form action={signOutAction} className="mt-2">
+          <div className="hidden truncate text-xs text-nav-dim md:block">{actor.email}</div>
+          <form action={signOutAction} className="ml-auto md:ml-0 md:mt-2">
             <button type="submit" className="text-xs text-nav-dim hover:text-nav-ink">
               Sign out
             </button>
@@ -89,7 +89,7 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
         </div>
       </nav>
 
-      <main className="flex-1 overflow-x-auto bg-slate-50 p-8">{children}</main>
+      <main className="min-w-0 flex-1 overflow-x-auto bg-slate-50 p-4 sm:p-6 lg:p-8">{children}</main>
     </div>
   );
 }

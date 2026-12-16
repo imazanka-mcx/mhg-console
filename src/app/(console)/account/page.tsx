@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export default async function AccountPage() {
   const actor = await currentActor();
   return (
-    <div className="max-w-2xl">
+    <div>
       <h1 className="text-2xl font-semibold text-slate-900">Account</h1>
       <p className="mt-1 text-sm text-slate-600">
         {actor?.name} · {actor?.email}

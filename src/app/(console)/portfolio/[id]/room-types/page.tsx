@@ -27,7 +27,7 @@ export default async function PropertyRoomTypesPage({ params }: { params: { id: 
   const reply = await callConsumer<PropertyRoomTypes>('inspire', ROOM_TYPE_OPS.property, actor, { propertyId: property.id });
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">

@@ -127,7 +127,7 @@ export default async function PropertyPage({ params }: { params: { id: string } 
     property.expectedOpenDate < new Date().toISOString().slice(0, 10);
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
           <div className="flex items-center gap-3">

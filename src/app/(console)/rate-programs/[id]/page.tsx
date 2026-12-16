@@ -24,7 +24,7 @@ export default async function RateProgramPage({ params }: { params: { id: string
   ]);
   if (!detail.ok) {
     return (
-      <div className="max-w-5xl space-y-4">
+      <div className="space-y-4">
         <Link href="/rate-programs" className="text-sm text-brand-600 hover:underline">
           ← Rate programs
         </Link>
@@ -35,7 +35,7 @@ export default async function RateProgramPage({ params }: { params: { id: string
   const { program: p, enrollments } = detail.data;
 
   return (
-    <div className="max-w-5xl space-y-6">
+    <div className="space-y-6">
       <div className="flex items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-3">
