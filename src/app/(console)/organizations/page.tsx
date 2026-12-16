@@ -25,7 +25,7 @@ export default async function OrganizationsPage() {
   const archived = orgs.filter((o) => o.archivedAt !== null);
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="flex items-start justify-between gap-6">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Organizations</h1>

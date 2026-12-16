@@ -36,7 +36,7 @@ export default async function OrganizationPage({ params }: { params: { id: strin
   const former = org.principals.filter((p) => p.removedAt !== null);
 
   return (
-    <div className="max-w-4xl space-y-6">
+    <div className="space-y-6">
       <div className="flex items-end justify-between">
         <div>
           <div className="flex items-center gap-3">

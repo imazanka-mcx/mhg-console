@@ -34,7 +34,7 @@ export default async function PropertyIntegrationsPage({ params }: { params: { i
   const pid = { propertyId: property.id };
 
   return (
-    <div className="max-w-5xl space-y-8">
+    <div className="space-y-8">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">

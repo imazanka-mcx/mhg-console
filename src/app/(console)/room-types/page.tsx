@@ -75,7 +75,7 @@ export default async function RoomTypeRequestsPage() {
   ]);
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <RoomTypeTabs current="requests" canDecide canCode={held.has('standards.manage')} />
 
       {!pending.ok ? (

@@ -43,7 +43,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
   }
 
   return (
-    <div className="max-w-4xl">
+    <div>
       <Link href="/groups" className="text-xs text-slate-500 hover:underline">
         ← Groups
       </Link>

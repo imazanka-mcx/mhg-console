@@ -29,7 +29,7 @@ export default async function PortfolioPage() {
   const brands = MHG_BRANDS.filter((b) => !b.retired).map((b) => ({ code: b.code, name: b.name }));
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="flex items-start justify-between gap-6">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Portfolio</h1>

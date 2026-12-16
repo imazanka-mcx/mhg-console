@@ -39,7 +39,7 @@ export default async function PartnersPage({ searchParams }: { searchParams: { o
   const inspireOnly = master.ok ? rows.filter((r) => !r.revCompanyId || !masterIds.has(r.revCompanyId)) : [];
 
   return (
-    <div className="max-w-5xl space-y-8">
+    <div className="space-y-8">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold text-slate-900">Partner companies</h1>
