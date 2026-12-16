@@ -1,5 +1,5 @@
 import { prisma } from '../db.ts';
-import { grantAccess, hasConsoleAccess, revokeGrant } from '../auth/access.ts';
+import { grantAccess, isCorporateAccount, revokeGrant } from '../auth/access.ts';
 import { consoleRoleFor, consumerRole, FROM_CONSUMER, type Consumer } from '../auth/consumer-roles.ts';
 import {
   isBcryptHash,
@@ -104,7 +104,7 @@ async function authorize(
 }
 
 async function refuseCorporate(personId: string): Promise<void> {
-  if (await hasConsoleAccess(personId)) {
+  if (await isCorporateAccount(personId)) {
     throw new Refusal(403, 'That is an MHG corporate account. Its access is changed in the MHG console.');
   }
 }
@@ -196,7 +196,7 @@ async function importPeople(consumer: Consumer, people: ImportedPerson[]): Promi
           data: { actorId: null, action: 'person.import', subject: person.id, detail: { from: consumer } },
         });
         outcome = 'created';
-      } else if (await hasConsoleAccess(person.id)) {
+      } else if (await isCorporateAccount(person.id)) {
         results.push({ email, outcome: 'skipped', detail: 'already an MHG corporate account' });
         continue;
       }

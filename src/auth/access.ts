@@ -5,6 +5,7 @@ import { roleByKey } from './catalog.ts';
 import { downstreamAccessFor, resolveDownstream, type Consumer } from './consumer-roles.ts';
 import { publishPeople } from '../people/publish.ts';
 import { holdsConsoleRole } from '../people/translate.ts';
+import { holdsCorporateRole } from './delegation.ts';
 
 /**
  * Resolving and issuing access (docs/01 §2).
@@ -283,6 +284,27 @@ export async function hasConsoleAccess(personId: string): Promise<boolean> {
     grants
       .filter((g) => isLive(g, now))
       .map((g) => ({ permissions: g.role.permissions.map((rp) => ({ ownedBy: rp.permission.ownedBy })) })),
+  );
+}
+
+/**
+ * Is this person MHG corporate staff? Holding a console role other than the
+ * field one: a GM who signs in only to manage their own hotel's people is
+ * still hotel staff (§2.10), so Inspire's property admin can still re-role
+ * them and they list under On property.
+ */
+export async function isCorporateAccount(personId: string): Promise<boolean> {
+  const grants = await prisma.grant.findMany({
+    where: { personId, effectiveTo: null },
+    include: { role: { include: { permissions: { include: { permission: true } } } } },
+  });
+  const now = new Date();
+  return holdsCorporateRole(
+    grants
+      .filter((g) => isLive(g, now))
+      .map((g) => ({
+        permissions: g.role.permissions.map((rp) => ({ key: rp.permission.key, ownedBy: rp.permission.ownedBy })),
+      })),
   );
 }
 

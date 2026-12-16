@@ -10,7 +10,7 @@ import {
   updateProfileAction,
   type PersonState,
 } from './actions.ts';
-import { GrantFields, INPUT, LABEL, type GrantInitial, type GroupOption, type RoleOption } from '../grant-fields.tsx';
+import { GrantFields, INPUT, LABEL, type GrantInitial, type GroupOption, type PropertyOption, type RoleOption } from '../grant-fields.tsx';
 
 function Submit({ label, busy, tone = 'brand' }: { label: string; busy: string; tone?: 'brand' | 'danger' | 'plain' }) {
   const { pending } = useFormStatus();
@@ -75,12 +75,14 @@ export function ChangeGrant({
   grantId,
   roles,
   groups,
+  properties,
   initial,
 }: {
   personId: string;
   grantId: string;
   roles: RoleOption[];
   groups: GroupOption[];
+  properties?: PropertyOption[] | undefined;
   initial: GrantInitial;
 }) {
   const [open, setOpen] = useState(false);
@@ -99,7 +101,7 @@ export function ChangeGrant({
       <p className="text-xs text-slate-600">
         Closes this grant and opens the replacement in one step. The old one stays on the record.
       </p>
-      <GrantFields roles={roles} groups={groups} initial={initial} idPrefix={`g-${grantId}-`} />
+      <GrantFields roles={roles} groups={groups} properties={properties} initial={initial} idPrefix={`g-${grantId}-`} />
       <div className="mt-4">
         <label className={LABEL} htmlFor={`g-${grantId}-reason`}>Reason</label>
         <input id={`g-${grantId}-reason`} name="reason" required maxLength={280} placeholder="Promoted to GM" className={INPUT} />

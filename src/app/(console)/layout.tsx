@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 
 import { permissionsAt } from '../../auth/access.ts';
 import { currentActor } from '../../auth/actor.ts';
+import { peopleAuthority } from '../../people/delegate.ts';
 import { signOutAction } from '../login/actions.ts';
 import { NavLink } from './nav-link.tsx';
 
@@ -37,6 +38,10 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
   if (!actor) redirect('/login');
 
   const held = await permissionsAt(actor.id);
+  // A GM or regional GM holds staff.manage at their hotel or group, not
+  // portfolio-wide, so it never shows up in `held`. People is the one page
+  // that opens for it (§2.10); everything else stays corporate.
+  if (!held.has('people.read') && (await peopleAuthority(actor.id))) held.add('people.read');
 
   return (
     <div className="flex min-h-screen">

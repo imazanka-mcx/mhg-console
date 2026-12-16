@@ -366,3 +366,17 @@ additive column, `company.rev_company_id`, applied by its build (`scripts/migrat
 InspiredREV has no migration. The seed also gives the owner `partners.manage`. Fresh
 install, so there is nothing to move: once live, add CNRs in the console; any global
 company Inspire already has shows under **Only in Inspire** with **Add to master list**.
+
+## 12. GMs and regional GMs in the console (docs/01 §2.10)
+
+Console only: no migration, nothing to deploy in Inspire or InspiredREV first, and the
+people stream is unchanged. After the console deploys, seed production so the GM role
+gains `staff.manage` (the seed bumps it to version 2) and the Regional GM role exists:
+
+```bash
+DATABASE_URL="<console prod pooled>" DIRECT_URL="<console prod direct>" npm run db:seed
+```
+
+Every existing GM can then sign in to the console with their usual password and lands on
+People, limited to their hotel. A regional GM is a **Regional GM** grant on a group,
+given from People by corporate.

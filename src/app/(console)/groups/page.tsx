@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 
 import { permissionsAt } from '../../../auth/access.ts';
 import { currentActor } from '../../../auth/actor.ts';
@@ -18,6 +19,7 @@ const KIND_STYLE: Record<string, string> = {
 export default async function GroupsPage() {
   const actor = await currentActor();
   const held = actor ? await permissionsAt(actor.id) : new Set<string>();
+  if (!held.has('group.read')) notFound();
   const canManage = held.has('group.manage');
 
   const groups = await listGroups(true);

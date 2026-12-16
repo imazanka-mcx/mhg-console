@@ -5,12 +5,13 @@ import { z } from 'zod';
 
 import { prisma } from '../../../db.ts';
 import { grantAccess, revokeGrant } from '../../../auth/access.ts';
-import { requirePermission } from '../../../auth/actor.ts';
+import { requirePeopleAuthority } from '../../../auth/actor.ts';
 import { generateTempPassword, hashPassword } from '../../../auth/password.ts';
 import { ROLES } from '../../../auth/catalog.ts';
 import { ScopeViolation, SCOPES } from '../../../auth/scope.ts';
 import { DownstreamChoiceError } from '../../../auth/consumer-roles.ts';
 import { downstreamFromForm } from '../../../people/grant-form.ts';
+import { assertMayAddTo, assertMayGrant, assertMayTouchGrant, DelegationRefusal } from '../../../people/delegate.ts';
 
 /**
  * Provisioning (docs/01 §2.5).
@@ -35,12 +36,9 @@ export async function inviteAction(
   _prev: ProvisionState,
   form: FormData,
 ): Promise<ProvisionState> {
-  let actor;
-  try {
-    actor = await requirePermission('people.manage');
-  } catch {
-    return { error: 'You are not permitted to grant access.' };
-  }
+  const who = await requirePeopleAuthority();
+  if (!who) return { error: 'You are not permitted to grant access.' };
+  const { actor, auth } = who;
 
   const parsed = Invite.safeParse({
     email: form.get('email') ?? '',
@@ -56,8 +54,17 @@ export async function inviteAction(
   const input = parsed.data;
 
   try {
+    // Inspire's picker and InspiredREV's checkboxes. grantAccess refuses
+    // anything the crosswalk does not allow; a GM or regional GM is held to
+    // their own hotels, level and InspiredREV access first (§2.10), before
+    // anyone is created.
+    const scope = input.scope as 'portfolio' | 'group' | 'property';
+    const choices = downstreamFromForm(form, input.roleKey, scope);
+    await assertMayGrant(auth, { roleKey: input.roleKey, scope, scopeRef: input.scopeRef ?? null, ...choices });
+
     let person = await prisma.person.findUnique({ where: { email: input.email } });
     let tempPassword: string | undefined;
+    if (person) await assertMayAddTo(auth, person.id);
 
     if (!person) {
       tempPassword = generateTempPassword();
@@ -80,11 +87,6 @@ export async function inviteAction(
       });
     }
 
-    // Inspire's picker and InspiredREV's checkboxes. grantAccess refuses
-    // anything the crosswalk does not allow.
-    const scope = input.scope as 'portfolio' | 'group' | 'property';
-    const choices = downstreamFromForm(form, input.roleKey, scope);
-
     await grantAccess({
       personId: person.id,
       roleKey: input.roleKey,
@@ -105,23 +107,21 @@ export async function inviteAction(
         error: `${err.message} — above-property has no oversight of direct billables (docs/29 §3).`,
       };
     }
-    if (err instanceof DownstreamChoiceError) return { error: err.message };
+    if (err instanceof DownstreamChoiceError || err instanceof DelegationRefusal) return { error: err.message };
     return { error: err instanceof Error ? err.message : 'Could not grant access.' };
   }
 }
 
 export async function revokeAction(_prev: ProvisionState, form: FormData): Promise<ProvisionState> {
-  let actor;
-  try {
-    actor = await requirePermission('people.manage');
-  } catch {
-    return { error: 'You are not permitted to change access.' };
-  }
+  const who = await requirePeopleAuthority();
+  if (!who) return { error: 'You are not permitted to change access.' };
+  const { actor, auth } = who;
 
   const grantId = String(form.get('grantId') ?? '');
   if (!grantId) return { error: 'No grant given.' };
 
   try {
+    await assertMayTouchGrant(auth, grantId);
     await revokeGrant(grantId, actor.id, String(form.get('reason') ?? 'Revoked from People.'));
     revalidatePath('/people');
     return { ok: 'Access closed. The grant stays on the record.' };

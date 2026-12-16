@@ -109,8 +109,12 @@ describe('who may use the console', () => {
     for (const k of ['owner', 'registrar', 'viewer']) assert.equal(holdsConsoleRole([asGrant(k)]), true, k);
   });
 
-  test('property-operations roles do not — not even an owner or a GM', () => {
-    for (const k of ['property_owner', 'gm', 'property_admin', 'director_of_sales', 'front_desk', 'housekeeping', 'auditor', 'revenue_manager', 'sales']) {
+  test('a GM and a regional GM do, for their own hotels’ people only (§2.10)', () => {
+    for (const k of ['gm', 'regional_gm']) assert.equal(holdsConsoleRole([asGrant(k)]), true, k);
+  });
+
+  test('other property-operations roles do not — not even an owner or a property admin', () => {
+    for (const k of ['property_owner', 'property_admin', 'director_of_sales', 'front_desk', 'housekeeping', 'auditor', 'revenue_manager', 'sales']) {
       assert.equal(holdsConsoleRole([asGrant(k)]), false, k);
     }
   });

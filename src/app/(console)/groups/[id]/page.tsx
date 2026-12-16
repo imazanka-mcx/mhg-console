@@ -26,6 +26,7 @@ export default async function GroupPage({ params }: { params: { id: string } }) 
 
   const actor = await currentActor();
   const held = actor ? await permissionsAt(actor.id) : new Set<string>();
+  if (!held.has('group.read')) notFound();
   const canManage = held.has('group.manage');
 
   const grants = await grantsOnGroup(group.id);

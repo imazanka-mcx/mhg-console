@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { PERMISSIONS, ROLES } from '../src/auth/catalog.ts';
 import { CONSUMERS, FROM_CONSUMER, allowedRoles, consoleRoleFor } from '../src/auth/consumer-roles.ts';
 import { holdsConsoleRole } from '../src/people/translate.ts';
+import { FIELD_CONSOLE_PERMISSIONS, holdsCorporateRole } from '../src/auth/delegation.ts';
 import { mapImported } from '../src/people/import-map.ts';
 
 const ownedBy = new Map(PERMISSIONS.map((p) => [p.key, p.ownedBy]));
@@ -21,12 +22,19 @@ describe('roles accepted from a consumer (docs/01 §2.9)', () => {
     }
   });
 
-  test('nothing provisioned from below can reach the console', () => {
+  test('nothing provisioned from below is a corporate seat', () => {
+    // A GM provisioned in Inspire may sign in to the console, but only to
+    // manage their own hotel's people (§2.10) — never corporate authority.
     for (const consumer of CONSUMERS) {
       for (const m of Object.values(FROM_CONSUMER[consumer])) {
         const role = ROLES.find((r) => r.key === m.roleKey)!;
-        const grant = { permissions: role.permissions.map((k) => ({ ownedBy: ownedBy.get(k) ?? '' })) };
-        assert.equal(holdsConsoleRole([grant]), false, `${m.roleKey} would give console access`);
+        const grant = { permissions: role.permissions.map((k) => ({ key: k, ownedBy: ownedBy.get(k) ?? '' })) };
+        assert.equal(holdsCorporateRole([grant]), false, `${m.roleKey} would be a corporate seat`);
+        const consoleKeys = role.permissions.filter((k) => ownedBy.get(k) === 'console');
+        for (const k of consoleKeys) assert.ok(FIELD_CONSOLE_PERMISSIONS.includes(k), `${m.roleKey} carries ${k}`);
+        if (!consoleKeys.length) {
+          assert.equal(holdsConsoleRole([grant]), false, `${m.roleKey} would give console access`);
+        }
       }
     }
   });

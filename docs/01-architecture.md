@@ -768,9 +768,9 @@ a person and a property grant and streams it straight back. A hotel outside the 
 keeps local users. What a consumer may ask for is narrow on purpose:
 
 - **One hotel, property-only roles.** `FROM_CONSUMER` maps each Inspire role to the one
-  console role that stands for it, every one property-only and carrying no console
-  permission — so nothing provisioned from below reaches the console or authority above
-  one hotel. Two roles exist for that: `property_revenue_manager` and `property_readonly`.
+  console role that stands for it, every one property-only and carrying no corporate
+  console permission — so nothing provisioned from below reaches corporate authority or
+  anything above one hotel (a GM reaches their own hotel's People page, §2.10). Two roles exist for that: `property_revenue_manager` and `property_readonly`.
   Corporate seats are never accepted from below.
 - **The actor must run the hotel.** Their Inspire role there, worked out from their own
   console grants, must be admin, gm or corporate admin, and they may not grant above
@@ -783,8 +783,38 @@ with a role at a registry hotel, password hash included, mapped the same way. Co
 accounts, admins, brand grants and hotels outside the registry are skipped and listed.
 The people stream then links each one back to its existing row by email. Safe to rerun.
 
-**People** lists two sections: MHG corporate (anyone holding a console role) and On
-property (everyone else).
+**People** lists two sections: MHG corporate (anyone holding a corporate console role) and
+On property (everyone else, GMs included — see §2.10).
+
+### 2.10 GMs and regional GMs manage their own people here
+
+Decided by Maz, 2026-12-16; built the same day. A GM signs in to the console to look after
+the people at their hotel, and a GM with regional responsibility the people across a group,
+without seeing anything else. It is built on grants, not beside them:
+
+- **`staff.manage`** is a console permission capped at `group`. The `gm` role carries it
+  (version 2), so a GM's reach is exactly their property grant. A new **`regional_gm`**
+  role carries only `staff.manage`, is assignable only at `group`, and so reaches whatever
+  hotels are in that group today. It carries no A/R or posting (the firewall forbids it
+  above one hotel); a regional GM who also runs a hotel holds a GM grant there too. In
+  Inspire and InspiredREV a regional GM is read-only across the group, or revenue manager
+  in InspiredREV if chosen.
+- **What they may do** (`src/auth/delegation.ts`, enforced in the People actions):
+  only field roles (`FIELD_LEVEL`: property viewer, housekeeping, front desk, auditor,
+  property revenue manager, director of sales, GM, regional GM), only at or below their own
+  level where the grant lands, only at hotels or groups they reach, and in InspiredREV only
+  access they hold there themselves. Profile, status and password changes only for someone
+  whose every live grant they could have handed out, never corporate staff, never
+  themselves. Property admin, property owner and every corporate seat stay corporate's.
+- **What they see:** People only, listing anyone with access at their hotels and only that
+  access ("also has access at N other places" otherwise). Portfolio, Groups,
+  Organizations, Room types, Rate programs and Partner companies are absent from the nav
+  and 404 by URL. They land on People.
+- **Not corporate.** `staff.manage` gives console access without making someone corporate
+  staff (`FIELD_CONSOLE_PERMISSIONS`). So a GM still lists under On property, and Inspire's
+  property admin can still re-role them through §2.9's provisioning. The one consequence
+  for §2.9: Inspire gm provisioned from below now signs in to the console too — for that
+  one hotel's people, which is what it could already do in Inspire.
 
 ---
 

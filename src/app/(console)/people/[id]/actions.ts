@@ -3,30 +3,29 @@
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
-import { requirePermission } from '../../../../auth/actor.ts';
+import { requirePeopleAuthority } from '../../../../auth/actor.ts';
 import { ROLES } from '../../../../auth/catalog.ts';
 import { DownstreamChoiceError } from '../../../../auth/consumer-roles.ts';
 import { downstreamFromForm } from '../../../../people/grant-form.ts';
 import { ScopeViolation, SCOPES } from '../../../../auth/scope.ts';
+import { assertMayGrant, assertMayManagePerson, assertMayTouchGrant, DelegationRefusal } from '../../../../people/delegate.ts';
 import { changeGrant, resetPassword, setStatus, updateProfile, type StatusChange } from '../../../../people/manage.ts';
 
-/** Editing one person (docs/01 §2.5). Every action needs people.manage. */
+/**
+ * Editing one person (docs/01 §2.5). Corporate (people.manage) may change
+ * anyone; a GM or regional GM (staff.manage) only the people and grants at the
+ * hotels they look after, and never above their own level (§2.10).
+ */
 
 export type PersonState = { error?: string; ok?: string; tempPassword?: string };
 
-async function manager() {
-  try {
-    return await requirePermission('people.manage');
-  } catch {
-    return null;
-  }
-}
+const manager = requirePeopleAuthority;
 
 function message(err: unknown): string {
   if (err instanceof ScopeViolation) {
     return `${err.message} — above-property has no oversight of direct billables (docs/29 §3).`;
   }
-  if (err instanceof DownstreamChoiceError) return err.message;
+  if (err instanceof DownstreamChoiceError || err instanceof DelegationRefusal) return err.message;
   return err instanceof Error ? err.message : 'That did not work.';
 }
 
@@ -39,8 +38,9 @@ const Change = z.object({
 });
 
 export async function changeGrantAction(_prev: PersonState, form: FormData): Promise<PersonState> {
-  const actor = await manager();
-  if (!actor) return { error: 'You are not permitted to change access.' };
+  const who = await manager();
+  if (!who) return { error: 'You are not permitted to change access.' };
+  const { actor, auth } = who;
 
   const parsed = Change.safeParse({
     grantId: form.get('grantId') ?? '',
@@ -56,6 +56,8 @@ export async function changeGrantAction(_prev: PersonState, form: FormData): Pro
 
   try {
     const choices = downstreamFromForm(form, input.roleKey, scope);
+    await assertMayTouchGrant(auth, input.grantId);
+    await assertMayGrant(auth, { roleKey: input.roleKey, scope, scopeRef: input.scopeRef ?? null, ...choices });
     await changeGrant(input.grantId, {
       roleKey: input.roleKey,
       scope,
@@ -79,8 +81,9 @@ const Profile = z.object({
 });
 
 export async function updateProfileAction(_prev: PersonState, form: FormData): Promise<PersonState> {
-  const actor = await manager();
-  if (!actor) return { error: 'You are not permitted to edit people.' };
+  const who = await manager();
+  if (!who) return { error: 'You are not permitted to edit people.' };
+  const { actor, auth } = who;
   const parsed = Profile.safeParse({
     personId: form.get('personId') ?? '',
     name: form.get('name') ?? '',
@@ -88,6 +91,7 @@ export async function updateProfileAction(_prev: PersonState, form: FormData): P
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? 'Check the form.' };
   try {
+    await assertMayManagePerson(auth, parsed.data.personId);
     await updateProfile(parsed.data.personId, parsed.data, actor.id);
   } catch (err) {
     return { error: message(err) };
@@ -98,12 +102,14 @@ export async function updateProfileAction(_prev: PersonState, form: FormData): P
 }
 
 export async function setStatusAction(_prev: PersonState, form: FormData): Promise<PersonState> {
-  const actor = await manager();
-  if (!actor) return { error: 'You are not permitted to change a person’s status.' };
+  const who = await manager();
+  if (!who) return { error: 'You are not permitted to change a person’s status.' };
+  const { actor, auth } = who;
   const personId = String(form.get('personId') ?? '');
   const change = String(form.get('change') ?? '') as StatusChange;
   if (!['suspend', 'reactivate', 'offboard'].includes(change)) return { error: 'Unknown change.' };
   try {
+    await assertMayManagePerson(auth, personId);
     await setStatus(personId, change, actor.id, String(form.get('reason') ?? ''));
   } catch (err) {
     return { error: message(err) };
@@ -121,10 +127,12 @@ export async function setStatusAction(_prev: PersonState, form: FormData): Promi
 }
 
 export async function resetPasswordAction(_prev: PersonState, form: FormData): Promise<PersonState> {
-  const actor = await manager();
-  if (!actor) return { error: 'You are not permitted to reset passwords.' };
+  const who = await manager();
+  if (!who) return { error: 'You are not permitted to reset passwords.' };
+  const { actor, auth } = who;
   const personId = String(form.get('personId') ?? '');
   try {
+    await assertMayManagePerson(auth, personId);
     const tempPassword = await resetPassword(personId, actor.id);
     revalidatePath(`/people/${personId}`);
     return { ok: 'Password reset in all three apps.', tempPassword };
