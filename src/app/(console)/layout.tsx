@@ -29,6 +29,10 @@ const SECTIONS = [
   { href: '/rate-programs', label: 'Rate programs', needs: 'programs.manage' },
   // The CNR master list: held in InspiredREV, mirrored into Inspire (§3.2).
   { href: '/partners', label: 'Partner companies', needs: 'partners.manage' },
+  // Held in Inspire, edited here (§3.2, 2026-12-16).
+  { href: '/stand-up', label: 'Stand-up', needs: 'property.standup' },
+  { href: '/gl-chart', label: 'GL chart', needs: 'gl.manage' },
+  { href: '/integrations', label: 'Integrations', needs: 'integrations.manage' },
   { href: '/oversight', label: 'Oversight', needs: null },
   { href: '/standards', label: 'Standards', needs: null },
 ] as const satisfies readonly { href: string; label: string; needs: string | readonly string[] | null }[];

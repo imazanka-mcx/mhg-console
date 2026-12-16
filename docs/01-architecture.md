@@ -877,7 +877,7 @@ a hotel requests a program waiver in InspiredREV. Deciding is only here.
 | Room types | `/room-types` (request queue), `/room-types/coding`, `/portfolio/[id]/room-types` (edit, onboard, grandfather) | Inspire | built 2026-12-12 |
 | Rate programs and waivers | `/rate-programs` (waiver queue, programs, new/edit), `/rate-programs/[id]` (by hotel; revoke, keep alteration) | InspiredREV | built 2026-12-12 |
 | CNR accounts | `/partners` (master list, new/edit, sync to Inspire, adopt Inspire-only rows) | InspiredREV holds the master; Inspire keeps one global row per CNR | built 2026-12-12 |
-| GL chart, integrations, stand-up | — | Inspire | later |
+| GL chart, integrations, stand-up | `/gl-chart` (accounts, org-wide mappings), `/integrations` + `/portfolio/[id]/integrations` (keys, webhooks, deliveries, roster hand-back), `/stand-up` (build issued hotels and houses outside the flags) | Inspire | built 2026-12-16 |
 
 Permissions: `roomtypes.manage` (owner) decides requests and edits a hotel's room
 types — it was corporate_admin-only in Inspire. `standards.manage` keeps the coding
@@ -885,7 +885,11 @@ standard, which widens it from corporate_admin to registrars, who maintain the s
 `programs.manage` (owner) writes programs and decides waivers. In InspiredREV anyone
 with `rates.edit` at chain or brand scope could; the console has no corporate revenue
 role yet, so a portfolio revenue director needs one before they can do this here.
-`partners.manage` (owner) edits the CNR master list.
+`partners.manage` (owner) edits the CNR master list. `gl.manage`, `integrations.manage`
+and `property.standup` (all owner) cover the last set (2026-12-16). A new key or webhook
+secret comes back from Inspire once, is shown once, and is never stored here. Inspire's
+`/setup` still builds the very first hotel of a fresh install, before any console can
+reach it, and a GM keeps their hotel's GL overrides in Inspire's `/gl/mapping`.
 
 **CNR accounts (2026-12-12).** Maz chose InspiredREV's partner registry as the chain's
 one master list. Inspire still needs a global `Company` row per CNR, because bookings,

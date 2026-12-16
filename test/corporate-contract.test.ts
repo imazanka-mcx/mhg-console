@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  ADMIN_OPS,
   CORPORATE_CONTRACT,
   PARTNER_OPS,
   PROGRAM_OPS,
@@ -30,6 +31,6 @@ test('malformed calls are named', () => {
 });
 
 test('every corporate op name is unique across sets', () => {
-  const ops = [...Object.values(ROOM_TYPE_OPS), ...Object.values(PROGRAM_OPS), ...Object.values(PARTNER_OPS)];
+  const ops = [...Object.values(ROOM_TYPE_OPS), ...Object.values(PROGRAM_OPS), ...Object.values(PARTNER_OPS), ...Object.values(ADMIN_OPS)];
   assert.equal(new Set(ops).size, ops.length);
 });

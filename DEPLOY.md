@@ -380,3 +380,10 @@ DATABASE_URL="<console prod pooled>" DIRECT_URL="<console prod direct>" npm run 
 Every existing GM can then sign in to the console with their usual password and lands on
 People, limited to their hotel. A regional GM is a **Regional GM** grant on a group,
 given from People by corporate.
+
+**GL chart, integrations, stand-up (`/gl-chart`, `/integrations`, `/stand-up`, added
+2026-12-16).** Same order: deploy Inspire first (no migration), then the console, then
+`npm run db:seed` so the owner gets `gl.manage`, `integrations.manage` and
+`property.standup`. Inspire's `/admin/gl-chart`, `/admin/integrations` and
+`/admin/stand-up` then redirect here. A GL mapping records who made it, so the person
+needs an Inspire account from the people stream (any Inspire grant gives one).

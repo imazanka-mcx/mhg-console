@@ -350,3 +350,145 @@ export interface InspireCnrView extends CnrFields, InspireOnlyFields {
 export interface InspireCnrSaved extends Done {
   inspireCompanyId: string;
 }
+
+// ── Inspire: GL chart, integrations, property stand-up ──────────────────────
+//
+// The last corporate screens that lived in Inspire (Maz, 2026-12-16). All three
+// stay Inspire's records: the night audit journals through the GL chart,
+// integration keys authenticate calls into Inspire, and a stood-up hotel is an
+// Inspire property. A hotel keeps running with the console down; only adding
+// accounts, keys or hotels waits. Inspire's /setup still builds the very first
+// hotel of a fresh install, when no console can reach it yet. A property's own
+// GL overrides stay with its GM on Inspire's /gl/mapping.
+
+export const ADMIN_OPS = {
+  /** args {} → GlChartView */
+  glChart: 'gl.chart',
+  /** args GlAccountInput → Done */
+  glSaveAccount: 'gl.saveAccount',
+  /** args { scope, targetCode, glAccountId } → Done. Org-wide only. */
+  glSaveMapping: 'gl.saveMapping',
+  /** args { mappingId } → Done. Org-wide only. */
+  glDeleteMapping: 'gl.deleteMapping',
+  /** args { propertyId } → IntegrationsView */
+  integrations: 'integrations.property',
+  /** args { propertyId, name } → SecretOnce (the bearer token) */
+  createKey: 'integrations.createKey',
+  /** args { propertyId, keyId } → Done */
+  toggleKey: 'integrations.toggleKey',
+  /** args { propertyId, name, url, events: string[] } → SecretOnce (the signing secret) */
+  createWebhook: 'integrations.createWebhook',
+  /** args { propertyId, endpointId } → Done */
+  toggleWebhook: 'integrations.toggleWebhook',
+  /** args { propertyId, deliveryId } → Done */
+  redeliver: 'integrations.redeliver',
+  /** args {} → Done. Retries every due delivery, all hotels. */
+  sweep: 'integrations.sweep',
+  /** args { propertyId } → Done. Hands the housekeeping roster back to Inspire. */
+  rosterToInspire: 'integrations.rosterToInspire',
+  /** args {} → StandUpOverview */
+  standUpList: 'standup.list',
+  /** args StandUpInput → Done */
+  standUp: 'standup.build',
+} as const;
+
+export type GlKind = 'asset' | 'liability' | 'equity' | 'revenue' | 'expense';
+export type GlRole =
+  | 'guest_ledger'
+  | 'city_ledger'
+  | 'deposit_ledger'
+  | 'undeposited_funds'
+  | 'bank'
+  | 'suspense'
+  | 'commission_payable';
+
+export interface GlAccountInput {
+  /** Absent = a new account. */
+  id?: string;
+  code: string;
+  name: string;
+  kind: GlKind;
+  role: GlRole | null;
+  notes: string;
+  active: boolean;
+}
+
+export interface GlAccountView extends GlAccountInput {
+  id: string;
+}
+
+export interface GlMappingView {
+  id: string;
+  scope: 'group' | 'subgroup' | 'code';
+  targetCode: number;
+  account: string;
+}
+
+export interface GlChartView {
+  accounts: GlAccountView[];
+  mappings: GlMappingView[];
+  /** Every transaction-code group, and whether an org-wide group mapping covers it. */
+  groups: { code: number; name: string; mapped: boolean }[];
+}
+
+/** A token or secret Inspire shows exactly once; only its hash (or the
+ *  endpoint row) is kept. The console shows it once and never stores it. */
+export interface SecretOnce extends Done {
+  secret: string;
+}
+
+export interface IntegrationsView {
+  stoodUp: boolean;
+  propCode: string;
+  propertyName: string;
+  /** Inspire's own property id: inbound webhook receivers match on it. */
+  inspirePropertyId: string | null;
+  rosterSource: 'inspire' | 'opscore';
+  keys: { id: string; name: string; active: boolean; lastUsedAt: string | null; createdAt: string }[];
+  endpoints: { id: string; name: string; url: string; events: string[]; active: boolean }[];
+  deliveries: {
+    id: string;
+    endpoint: string;
+    event: string;
+    status: string;
+    attempts: number;
+    lastError: string;
+    createdAt: string;
+  }[];
+  failed: number;
+  exhausted: number;
+}
+
+export interface StandUpOverview {
+  /** Registry hotels Inspire has heard of but not built yet. */
+  awaiting: {
+    propertyId: string;
+    innCode: string;
+    name: string;
+    brandCode: string;
+    city: string;
+    state: string;
+    timezone: string;
+    currency: string;
+  }[];
+  /** Every hotel built in Inspire. propertyId is the registry id, or null for a
+   *  house outside the MHG flags. */
+  built: { propertyId: string | null; code: string; name: string; rooms: number; staff: number; businessDate: string }[];
+}
+
+export interface StandUpInput {
+  /** A registry hotel: its identity comes from the registry, never the form. */
+  propertyId?: string;
+  /** Only for a house outside the MHG flags. */
+  name?: string;
+  code?: string;
+  timezone?: string;
+  currency?: string;
+  /** YYYY-MM-DD, the hotel's first business date. */
+  businessDate: string;
+  address: { line: string; city: string; state: string; postal: string; country: string };
+  /** Percent, e.g. "8" or "8.25". */
+  occupancyTax: string;
+  stateTax: string;
+  starterPack: boolean;
+}
