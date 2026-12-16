@@ -1,6 +1,7 @@
 import { prisma } from '../db.ts';
 import { readSession } from './session.ts';
 import { can, hasConsoleAccess, PORTFOLIO, type Actor, type Target } from './access.ts';
+import { peopleAuthority, type PeopleAuthority } from '../people/delegate.ts';
 
 /**
  * The half of access that needs a request (docs/01 §2.6).
@@ -34,4 +35,16 @@ export async function requirePermission(
     throw new Error(`Not permitted: ${permission}`);
   }
   return actor;
+}
+
+/**
+ * The signed-in person and what they may do on People: everything for
+ * corporate (people.manage), their own hotels for a GM or regional GM
+ * (staff.manage, docs/01 §2.10). null when they may change nobody.
+ */
+export async function requirePeopleAuthority(): Promise<{ actor: Actor; auth: PeopleAuthority } | null> {
+  const actor = await currentActor();
+  if (!actor) return null;
+  const auth = await peopleAuthority(actor.id);
+  return auth ? { actor, auth } : null;
 }

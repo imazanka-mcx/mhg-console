@@ -1,6 +1,9 @@
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { MHG_BRANDS } from '@mcx/inn-code';
 
+import { permissionsAt } from '../../../auth/access.ts';
+import { currentActor } from '../../../auth/actor.ts';
 import { registryFor } from '../../../issuance.ts';
 import { NewPropertyButton } from './new/new-property-form.tsx';
 
@@ -13,6 +16,12 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function PortfolioPage() {
+  // Every corporate role reads the portfolio; a GM, who signs in only for
+  // People (§2.10), does not.
+  const actor = await currentActor();
+  const held = actor ? await permissionsAt(actor.id) : new Set<string>();
+  if (!held.has('property.read')) notFound();
+
   const codes = await registryFor().list();
   const live = codes.filter((c) => c.status !== 'retired');
   // The closed brand table (B1) is the library's, not a copy kept here — one

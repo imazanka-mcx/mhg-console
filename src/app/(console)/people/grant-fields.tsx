@@ -35,6 +35,12 @@ export interface GroupOption {
   members: number;
 }
 
+/** A hotel a GM or regional GM may grant at (docs/01 §2.10). */
+export interface PropertyOption {
+  code: string;
+  name: string;
+}
+
 export const APPS = [
   { key: 'inspire', label: 'Inspire' },
   { key: 'inspiredrev', label: 'InspiredREV' },
@@ -58,11 +64,14 @@ export interface GrantInitial {
 export function GrantFields({
   roles,
   groups,
+  properties,
   initial = {},
   idPrefix = '',
 }: {
   roles: RoleOption[];
   groups: GroupOption[];
+  /** When set, the inn code is picked from these instead of typed: a GM's own hotels. */
+  properties?: PropertyOption[] | undefined;
   initial?: GrantInitial;
   /** Keeps element ids unique when several forms share a page. */
   idPrefix?: string;
@@ -187,20 +196,37 @@ export function GrantFields({
       {effectiveScope === 'property' ? (
         <div className="mt-4">
           <label className={LABEL} htmlFor={`${idPrefix}scopeRef`}>
-            Inn code
+            {properties ? 'Hotel' : 'Inn code'}
           </label>
-          <input
-            id={`${idPrefix}scopeRef`}
-            name="scopeRef"
-            maxLength={64}
-            placeholder="EVVBC"
-            defaultValue={effectiveScope === initial.scope ? (initial.scopeRef ?? '') : ''}
-            className={`${INPUT} font-mono`}
-          />
-          <p className="mt-1 text-xs text-slate-500">
-            Checked against the registry — a grant pointing at nothing looks like access and confers
-            none.
-          </p>
+          {properties ? (
+            <select
+              id={`${idPrefix}scopeRef`}
+              name="scopeRef"
+              defaultValue={(effectiveScope === initial.scope && initial.scopeRef) || properties[0]?.code}
+              className={INPUT}
+            >
+              {properties.map((p) => (
+                <option key={p.code} value={p.code}>
+                  {p.code} · {p.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <>
+              <input
+                id={`${idPrefix}scopeRef`}
+                name="scopeRef"
+                maxLength={64}
+                placeholder="EVVBC"
+                defaultValue={effectiveScope === initial.scope ? (initial.scopeRef ?? '') : ''}
+                className={`${INPUT} font-mono`}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                Checked against the registry — a grant pointing at nothing looks like access and confers
+                none.
+              </p>
+            </>
+          )}
         </div>
       ) : null}
 

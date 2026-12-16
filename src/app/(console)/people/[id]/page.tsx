@@ -5,6 +5,8 @@ import { prisma } from '../../../../db.ts';
 import { permissionsAt, hasConsoleAccess } from '../../../../auth/access.ts';
 import { currentActor } from '../../../../auth/actor.ts';
 import { ROLES } from '../../../../auth/catalog.ts';
+import { fieldLevel } from '../../../../auth/delegation.ts';
+import { grantVisible, mayTouch, peopleAuthority, refusePerson, topLevel } from '../../../../people/delegate.ts';
 import { describeInspiredrevAccess } from '../../../../auth/consumer-roles.ts';
 import { listGroups } from '../../../../groups/groups.ts';
 import { peopleProvisioningFor } from '../../../../people/publish.ts';
@@ -19,8 +21,11 @@ const pretty = (k: string) => k.replace(/_/g, ' ');
 export default async function PersonPage({ params }: { params: { id: string } }) {
   const actor = await currentActor();
   const held = actor ? await permissionsAt(actor.id) : new Set<string>();
-  if (!held.has('people.read')) notFound();
-  const canManage = held.has('people.manage');
+  // Corporate sees everyone; a GM or regional GM only people with access at
+  // the hotels they look after, and only that access (§2.10).
+  const auth = actor ? await peopleAuthority(actor.id) : null;
+  const scoped = auth?.kind === 'scoped' ? auth : null;
+  if (!held.has('people.read') && !scoped) notFound();
 
   const person = await prisma.person.findUnique({
     where: { id: params.id },
@@ -32,16 +37,38 @@ export default async function PersonPage({ params }: { params: { id: string } })
     },
   });
   if (!person) notFound();
+  const shown = auth ? person.grants.filter((g) => grantVisible(auth, g)) : person.grants;
+  if (scoped && shown.length === 0) notFound();
+  // Profile, status and password: corporate always; a scoped manager only
+  // when every live grant the person holds is theirs to give.
+  const canManage = auth !== null && (await refusePerson(auth, person.id)) === null;
+  const elsewhere =
+    person.grants.filter((g) => g.effectiveTo === null).length - shown.filter((g) => g.effectiveTo === null).length;
 
   const [groups, delivery, usesConsole] = await Promise.all([
     listGroups(),
     peopleProvisioningFor(person.id),
     hasConsoleAccess(person.id),
   ]);
-  const groupOptions = groups.map((g) => ({ id: g.id, name: g.name, kind: g.kind as string, members: g._count.members }));
+  const groupOptions = groups
+    .filter((g) => !scoped || scoped.reach.groups.has(g.id))
+    .map((g) => ({ id: g.id, name: g.name, kind: g.kind as string, members: g._count.members }));
+  const propertyOptions = scoped
+    ? await prisma.property.findMany({
+        where: { id: { in: [...scoped.reach.properties.keys()] } },
+        select: { code: true, name: true },
+        orderBy: { code: 'asc' },
+      })
+    : undefined;
+  const roleOptions = scoped
+    ? ROLES.filter((r) => {
+        const level = fieldLevel(r.key);
+        return level !== null && level <= topLevel(scoped);
+      })
+    : ROLES;
   const groupName = new Map(groups.map((g) => [g.id, g.name]));
-  const live = person.grants.filter((g) => g.effectiveTo === null);
-  const closed = person.grants.filter((g) => g.effectiveTo !== null);
+  const live = shown.filter((g) => g.effectiveTo === null);
+  const closed = shown.filter((g) => g.effectiveTo !== null);
 
   return (
     <div className="max-w-4xl">
@@ -60,6 +87,7 @@ export default async function PersonPage({ params }: { params: { id: string } })
           {live.map((g) => {
             const down = Object.fromEntries(g.downstream.map((d) => [d.consumer, d.consumerRole])) as Record<string, string>;
             const revAccess = g.downstream.find((d) => d.consumer === 'inspiredrev')?.access ?? [];
+            const touch = auth !== null && mayTouch(auth, g);
             return (
               <li key={g.id} className="py-3">
                 <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm">
@@ -83,19 +111,20 @@ export default async function PersonPage({ params }: { params: { id: string } })
                     since {g.effectiveFrom.toISOString().slice(0, 10)}
                     {g.grantedBy ? ` · by ${g.grantedBy.name}` : ' · sunrise'}
                   </span>
-                  {canManage ? (
+                  {touch ? (
                     <span className="ml-auto flex gap-3">
                       <RevokeButton grantId={g.id} />
                     </span>
                   ) : null}
                 </div>
                 <p className="mt-1 text-xs text-slate-500">{g.reason}</p>
-                {canManage ? (
+                {touch ? (
                   <ChangeGrant
                     personId={person.id}
                     grantId={g.id}
-                    roles={ROLES}
+                    roles={roleOptions}
                     groups={groupOptions}
+                    properties={propertyOptions}
                     initial={{
                       roleKey: g.roleKey,
                       scope: g.scope,
@@ -109,6 +138,12 @@ export default async function PersonPage({ params }: { params: { id: string } })
             );
           })}
           {live.length === 0 ? <li className="py-3 text-sm text-slate-500">No live access.</li> : null}
+          {elsewhere > 0 ? (
+            <li className="py-3 text-xs text-slate-500">
+              Also has access at {elsewhere} other place{elsewhere === 1 ? '' : 's'} you don’t look after. MHG
+              corporate changes that.
+            </li>
+          ) : null}
         </ul>
         <p className="mt-3 text-xs text-slate-500">
           To add another grant, use Grant access on People with this email.

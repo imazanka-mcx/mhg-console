@@ -45,6 +45,11 @@ export const PERMISSIONS: PermissionSeed[] = [
   // ── people ──────────────────────────────────────────────────────────────
   { key: 'people.read', name: 'View people and their access', scopeMax: 'portfolio', ownedBy: 'console' },
   { key: 'people.manage', name: 'Invite people and grant access', scopeMax: 'portfolio', ownedBy: 'console' },
+  // The hotel's own people, from the console (§2.10): a GM at their hotel, a
+  // regional GM across their group. Reach is the grant's scope; what may be
+  // handed out is capped by src/auth/delegation.ts. Capped at group because
+  // portfolio-wide people management is people.manage, and corporate's.
+  { key: 'staff.manage', name: 'Add and change the people at the hotels you look after', scopeMax: 'group', ownedBy: 'console' },
 
   // ── groups ──────────────────────────────────────────────────────────────
   // Group membership decides who a group grant reaches, so editing it is an
@@ -204,13 +209,30 @@ export const ROLES: RoleSeed[] = [
     key: 'gm',
     name: 'General manager',
     description:
-      'Runs one hotel: front office, A/R and the night audit in Inspire. Revenue manager for its hotel in InspiredREV, or read-only if chosen at grant time. Property only.',
-    version: 1,
+      'Runs one hotel: front office, A/R and the night audit in Inspire. Revenue manager for its hotel in InspiredREV, or read-only if chosen at grant time. Signs in to the console to manage that hotel’s people, up to GM. Property only.',
+    version: 2,
     assignableAt: ['property'],
-    permissions: ['ar.view', 'ar.manage', 'folio.post'],
+    permissions: ['ar.view', 'ar.manage', 'folio.post', 'staff.manage'],
     links: {
       inspire: { role: 'gm' },
       inspiredrev: { role: 'revenue_manager', also: ['readonly'] },
+    },
+  },
+  {
+    // A GM with regional responsibility (§2.10). Granted on a group, so it
+    // reaches whichever hotels are in that group today. It carries no A/R or
+    // posting authority — those cannot ride above one hotel — so a regional GM
+    // who also runs a hotel holds a GM grant there as well.
+    key: 'regional_gm',
+    name: 'Regional GM',
+    description:
+      'Looks after a group of hotels: signs in to the console to manage the people at every hotel in the group, up to regional GM. Read-only in Inspire and InspiredREV across the group, or revenue manager in InspiredREV if chosen at grant time. Group only.',
+    version: 1,
+    assignableAt: ['group'],
+    permissions: ['staff.manage'],
+    links: {
+      inspire: { role: 'readonly' },
+      inspiredrev: { role: 'readonly', also: ['revenue_manager'] },
     },
   },
   {

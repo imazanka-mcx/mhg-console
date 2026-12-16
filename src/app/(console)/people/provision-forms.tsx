@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { useFormState, useFormStatus } from 'react-dom';
 
 import { inviteAction, type ProvisionState } from './actions.ts';
-import { GrantFields, INPUT, LABEL, type GroupOption, type RoleOption } from './grant-fields.tsx';
+import { GrantFields, INPUT, LABEL, type GroupOption, type PropertyOption, type RoleOption } from './grant-fields.tsx';
 
 export type { GroupOption } from './grant-fields.tsx';
 
@@ -32,9 +32,12 @@ function Submit() {
 export function ProvisionForms({
   roles,
   groups,
+  properties,
 }: {
   roles: RoleOption[];
   groups: GroupOption[];
+  /** Set for a GM or regional GM: the hotels they may grant at, offered as a list. */
+  properties?: PropertyOption[] | undefined;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   // Bumped on every close so the next open starts from an empty form and no
@@ -61,7 +64,7 @@ export function ProvisionForms({
         aria-labelledby="new-user-title"
         className="w-full max-w-2xl rounded-lg bg-white p-0 shadow-xl backdrop:bg-slate-900/50"
       >
-        <ProvisionForm key={session} roles={roles} groups={groups} onClose={close} />
+        <ProvisionForm key={session} roles={roles} groups={groups} properties={properties} onClose={close} />
       </dialog>
     </>
   );
@@ -70,10 +73,12 @@ export function ProvisionForms({
 function ProvisionForm({
   roles,
   groups,
+  properties,
   onClose,
 }: {
   roles: RoleOption[];
   groups: GroupOption[];
+  properties?: PropertyOption[] | undefined;
   onClose: () => void;
 }) {
   const [state, action] = useFormState<ProvisionState, FormData>(inviteAction, {});
@@ -117,7 +122,7 @@ function ProvisionForm({
             </div>
           </div>
 
-          <GrantFields roles={roles} groups={groups} />
+          <GrantFields roles={roles} groups={groups} properties={properties} />
 
           <div className="mt-4">
             <label className={LABEL} htmlFor="reason">
@@ -128,7 +133,7 @@ function ProvisionForm({
               name="reason"
               required
               maxLength={280}
-              placeholder="Joining corporate as registrar"
+              placeholder={properties ? 'New front desk hire' : 'Joining corporate as registrar'}
               className={INPUT}
             />
             <p className="mt-1 text-xs text-slate-500">

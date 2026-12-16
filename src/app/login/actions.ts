@@ -40,7 +40,7 @@ export async function signInAction(_prev: LoginState, form: FormData): Promise<L
   await prisma.auditEvent.create({
     data: { actorId: person.id, action: 'auth.signin', subject: person.id, detail: {} },
   });
-  redirect('/portfolio');
+  redirect('/');
 }
 
 export async function signOutAction(): Promise<void> {
