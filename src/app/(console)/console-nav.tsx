@@ -30,14 +30,14 @@ export function ConsoleNav({
 
   const navContent = (
     <>
-      <div className="border-b border-nav-rule p-4">
+      <div className="shrink-0 border-b border-nav-rule p-4">
         {/* 30px tall, the height Inspire gives its horizontal lockup. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/mhg/mhg-monogram-reversed.svg" alt="MHG" className="h-[30px] w-auto" />
         <div className="mt-2 text-xs text-nav-dim">Corporate Console</div>
       </div>
 
-      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
+      <nav className="nav-scroll min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
         {items.map((item) => (
           <Link
             key={item.href}
@@ -55,7 +55,7 @@ export function ConsoleNav({
         ))}
       </nav>
 
-      <div className="border-t border-nav-rule p-4 text-sm">
+      <div className="shrink-0 border-t border-nav-rule p-4 text-sm">
         <div className="truncate font-medium text-nav-ink">{userName}</div>
         <div className="truncate text-xs text-nav-dim">{userEmail}</div>
         <div className="mt-2 flex gap-3">
