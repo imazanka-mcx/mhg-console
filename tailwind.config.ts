@@ -47,8 +47,10 @@ const config: Config = {
         },
 
         /* --- MHG mark ----------------------------------------------------
-           The monogram's gold arc. A FILL: never text on a light ground. When
-           gold must be read, use `gold-800`. Not a status color. */
+           The monogram's gold arc (docs/02): gold-500 on navy, gold-600 on
+           white or Sky. A FILL: never text on a light ground. When gold must
+           be read, use `gold-800`. Not a status color, and nowhere in the
+           Console but the mark. */
         gold: {
           50: "#fff7eb",
           100: "#ffeed1",
@@ -65,9 +67,9 @@ const config: Config = {
 
         /* --- application chrome: the Navy nav -----------------------------
            #0B2545 is deliberately bluer than InspiredREV's Midnight (#1E174D,
-           an indigo) so the two rails never read as the same app. It sits a
-           step lighter than the monogram's own navy (#041C34) so the notch in
-           the M still shows. */
+           an indigo) so the two rails never read as the same app. It is also
+           MHG Navy, the letters of the redrawn monogram (docs/02): the rail
+           carries the reversed mark, white letters and the gold-500 arc. */
         nav: {
           DEFAULT: "#0b2545",
           hover: "#15345e",

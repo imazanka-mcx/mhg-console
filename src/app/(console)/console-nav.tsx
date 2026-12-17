@@ -33,7 +33,7 @@ export function ConsoleNav({
       <div className="border-b border-nav-rule p-4">
         {/* 30px tall, the height Inspire gives its horizontal lockup. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/mhg-monogram-reverse.png" alt="MHG" className="h-[30px] w-auto" />
+        <img src="/brand/mhg/mhg-monogram-reversed.svg" alt="MHG" className="h-[30px] w-auto" />
         <div className="mt-2 text-xs text-nav-dim">Corporate Console</div>
       </div>
 
@@ -94,7 +94,7 @@ export function ConsoleNav({
           </svg>
         </button>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/mhg-monogram-reverse.png" alt="MHG" className="h-7 w-auto" />
+        <img src="/brand/mhg/mhg-monogram-reversed.svg" alt="MHG" className="h-7 w-auto" />
         <span className="ml-auto text-xs text-nav-dim">Corporate Console</span>
       </header>
 
