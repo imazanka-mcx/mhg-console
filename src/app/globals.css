@@ -18,3 +18,35 @@ body {
 table {
   font-variant-numeric: tabular-nums;
 }
+
+/* Nav rail scrollbar: a thin, quiet thumb tinted for the dark rail instead of
+   the OS default (grey track and arrow buttons on Windows). Brighter while the
+   pointer is over the rail. Blink/WebKit use the pseudo-elements; Firefox,
+   which has no ::-webkit-scrollbar, gets the standard properties. */
+@layer utilities {
+  .nav-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+  .nav-scroll::-webkit-scrollbar-track,
+  .nav-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .nav-scroll::-webkit-scrollbar-button {
+    display: none;
+  }
+  .nav-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background-clip: padding-box;
+    background-color: rgb(255 255 255 / 0.14);
+  }
+  .nav-scroll:hover::-webkit-scrollbar-thumb {
+    background-color: rgb(255 255 255 / 0.28);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    .nav-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+    }
+  }
+}
