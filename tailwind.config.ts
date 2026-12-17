@@ -1,7 +1,8 @@
 import type { Config } from 'tailwindcss';
 
 /* ---------------------------------------------------------------------------
-   Corporate Console — Signal tokens, inherited from Inspire (its docs/23).
+   Corporate Console — Signal tokens. Structure inherited from Inspire (its
+   docs/23); the colors are the Console's own Navy on Sky (2026-12-17).
 
    Same house, same rule: the chrome is achromatic, and color is spent only
    where it carries meaning. Anything colored is worth looking at.
@@ -18,49 +19,36 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* --- neutral: Linen ----------------------------------------------
-           Brand guide v1.0 §08 "Linen neutral". Still overrides Tailwind's
-           slate on purpose (same reason as before: ~1,400 `slate-*` usages
-           retune here instead of file by file). Graphite is gone; the
-           neutrals are warm now. 0 and 150 are the guide's in-between steps.
-             slate-50  = bg-page      slate-100 = bg-sunken (the Linen)
-             slate-200 = border       slate-500 = border-strong
-             slate-600 = ink-muted    slate-900 = ink */
+        /* --- neutral: Sky ------------------------------------------------
+           Console's own palette (Maz, 2026-12-17): deep navy chrome around a
+           soft, pale baby-blue working area. Each app keeps its own colors:
+           Inspire is Spruce/Key Gold/Linen, InspiredREV is Iris/Rose on Blush,
+           the Console is Navy on Sky. Never mix them.
+           Still overrides Tailwind's slate on purpose, so every `slate-*`
+           usage retunes here instead of file by file. Cool blue-greys:
+             slate-50  = bg-page (the Sky)   slate-100 = bg-sunken
+             slate-200 = border              slate-500 = border-strong
+             slate-600 = ink-muted           slate-900 = ink
+           Cards stay white, so they lift off the Sky. */
         slate: {
           0: "#ffffff",
-          50: "#faf6f0",
-          100: "#f4eadc",
-          150: "#efe7db",
-          200: "#e5ddd1",
-          300: "#cfcac2",
-          400: "#a9a49c",
-          500: "#847f78",
-          600: "#67625c",
-          700: "#4e4a43",
-          800: "#36322c",
-          900: "#231f19",
-          950: "#15110c",
+          50: "#eef5fc",
+          100: "#e1ecf8",
+          150: "#d8e5f3",
+          200: "#cddbea",
+          300: "#b1c2d6",
+          400: "#8a9cb3",
+          500: "#586c86",
+          600: "#4a5c74",
+          700: "#38485d",
+          800: "#263447",
+          900: "#142235",
+          950: "#0a1424",
         },
 
-        /* --- brand ramps, exactly as the guide names them ----------------
-           Use these for brand surfaces (login, empty states, report covers).
-           `gold` is a FILL: never text on a light ground (1.8:1 on Linen).
-           When gold must be read, use `gold-800` (#715A2F, guide "ink-gold").
-           Never on chips, room cards, alerts or row highlights — gold sits
-           next to `warning` on the wheel and must not read as a status. */
-        teal: {
-          50: "#f1f8f9",
-          100: "#e7eeef",
-          200: "#d3ddde",
-          300: "#b1c1c3",
-          400: "#8da3a5",
-          500: "#6b8689",
-          600: "#4d6d70",
-          700: "#33575a",
-          800: "#1d4549",
-          900: "#0e3134",
-          950: "#021f22",
-        },
+        /* --- MHG mark ----------------------------------------------------
+           The monogram's gold arc. A FILL: never text on a light ground. When
+           gold must be read, use `gold-800`. Not a status color. */
         gold: {
           50: "#fff7eb",
           100: "#ffeed1",
@@ -74,40 +62,42 @@ const config: Config = {
           900: "#59441c",
           950: "#432f03",
         },
-        linen: "#f4eadc",
 
-        /* --- application chrome: the Spruce nav (guide §08 nav-*) -------- */
+        /* --- application chrome: the Navy nav -----------------------------
+           #0B2545 is deliberately bluer than InspiredREV's Midnight (#1E174D,
+           an indigo) so the two rails never read as the same app. It sits a
+           step lighter than the monogram's own navy (#041C34) so the notch in
+           the M still shows. */
         nav: {
-          DEFAULT: "#0e3134",
-          hover: "#1d4549",
-          rule: "#33575a",
-          ink: "#f4eadc",
-          dim: "#b1c1c3",
-          /* Key Gold — the active-item marker. A fill on dark, so legal. */
-          marker: "#d2a95e",
-          /* Gold as text on the dark nav (guide dark "ink-gold"). */
-          accent: "#dfb770",
+          DEFAULT: "#0b2545",
+          hover: "#15345e",
+          rule: "#23436f",
+          ink: "#eef5fc",
+          dim: "#a9bdd6",
+          /* Baby blue — the active-item marker, the Sky carried into the rail. */
+          marker: "#8ec5f2",
+          accent: "#a9d4f5",
         },
 
-        /* --- interactive: Spruce ------------------------------------------
-           Keyed by ROLE, not by the teal ramp's numbers, so the ~400 existing
-           `brand-*` usages land on the guide's tokens without a sweep:
-             brand-600 = bg-brand / ink-brand  #1D4549  (primary button, links)
-             brand-700 = bg-brand-hover        #0E3134
-             brand-500 = focus-ring            #4D6D70
-           i.e. brand-N is NOT teal-N. Primary action is still "one Spruce
-           button per view". */
+        /* --- interactive: Navy blue ----------------------------------------
+           Keyed by ROLE, as before, so the existing `brand-*` usages land
+           without a sweep:
+             brand-600 = primary button / links  #1C4F96  (white on it 8.0:1,
+                                                           on the Sky 7.3:1)
+             brand-700 = button hover            #143C75
+             brand-500 = focus ring              #2F6FBD
+           Primary action is still "one blue button per view". */
         brand: {
-          50: "#f1f8f9",
-          100: "#e7eeef",
-          200: "#d3ddde",
-          300: "#b1c1c3",
-          400: "#8da3a5",
-          500: "#4d6d70",
-          600: "#1d4549",
-          700: "#0e3134",
-          800: "#0e3134",
-          900: "#021f22",
+          50: "#eef5fd",
+          100: "#dceafa",
+          200: "#bcd6f3",
+          300: "#8fb8e6",
+          400: "#5e94d4",
+          500: "#2f6fbd",
+          600: "#1c4f96",
+          700: "#143c75",
+          800: "#0f2f5c",
+          900: "#0b2545",
         },
 
         /* state — never decoration */
