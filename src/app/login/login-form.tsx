@@ -26,7 +26,7 @@ export function LoginForm() {
     <form action={action} className="w-full max-w-sm space-y-4 rounded-xl border border-slate-200 bg-white p-8">
       <div className="pb-2 text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/mhg-wordmark.png" alt="Maz Hotels Group" className="mx-auto h-16 w-auto" />
+        <img src="/brand/mhg/mhg-lockup-stacked.svg" alt="Maz Hotels Group" className="mx-auto h-16 w-auto" />
         <div className="mt-4 font-display text-base font-medium text-slate-900">Corporate Console</div>
         <p className="mt-1 text-xs text-slate-600">Access is granted by someone who already has it</p>
       </div>
