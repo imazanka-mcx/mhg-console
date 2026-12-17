@@ -37,7 +37,7 @@ export function ConsoleNav({
         <div className="mt-2 text-xs text-nav-dim">Corporate Console</div>
       </div>
 
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-3">
         {items.map((item) => (
           <Link
             key={item.href}
@@ -99,7 +99,7 @@ export function ConsoleNav({
       </header>
 
       {/* Static rail on desktop */}
-      <aside className="hidden w-60 shrink-0 flex-col bg-nav text-nav-ink lg:flex print:hidden">{navContent}</aside>
+      <aside className="hidden min-h-0 w-60 shrink-0 flex-col bg-nav text-nav-ink lg:flex print:hidden">{navContent}</aside>
 
       {/* Drawer below lg */}
       {open && (
