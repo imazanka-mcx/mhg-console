@@ -55,10 +55,14 @@ export default async function ConsoleLayout({ children }: { children: React.Reac
     return needs.some((n) => held.has(n));
   }).map((s) => ({ href: s.href, label: s.label }));
 
+  // From lg the shell is exactly one screen tall: the nav rail and the working
+  // area each scroll on their own, and the page itself never scrolls (same
+  // shell as Inspire). Below lg the page scrolls under the sticky top bar.
+  // Print drops the fixed height so pages aren't clipped.
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
+    <div className="flex min-h-screen flex-col lg:h-screen lg:flex-row lg:overflow-hidden print:block print:h-auto print:overflow-visible">
       <ConsoleNav items={items} userName={actor.name} userEmail={actor.email} signOut={signOutAction} />
-      <main className="min-w-0 flex-1 overflow-x-auto bg-slate-50 p-4 sm:p-6 lg:p-8">{children}</main>
+      <main className="min-h-0 min-w-0 flex-1 scroll-pt-4 overflow-x-auto bg-slate-50 p-4 sm:scroll-pt-6 sm:p-6 lg:scroll-pt-8 lg:overflow-y-auto lg:p-8 print:overflow-visible">{children}</main>
     </div>
   );
 }
