@@ -17,7 +17,7 @@ mhg-inspiredrev `docs/03-brand-identity.md`.
 | Mark | Two raster PNGs lifted from a flattened image (`mhg-monogram-reverse.png`, `mhg-wordmark.png`): wobbly edges, a navy notch baked into the M, the G's top clipped | Clean SVGs in `public/brand/mhg/`, redrawn (see "The artwork") |
 | Nav header | Reversed PNG, 30px (28px on phones) | `mhg-monogram-reversed.svg`, same 30px / 28px from PR 13 |
 | Login | Wordmark PNG, 64px | `mhg-lockup-stacked.svg`, same 64px |
-| Favicon / app icon | None | `src/app/icon.svg` (navy tile, 18% corners) and `src/app/apple-icon.png` (180px, 22% corners). Next serves both from the file convention. |
+| Favicon / app icon | None | `src/app/icon.svg` + `favicon.ico` (the small-size mark, below) and `src/app/apple-icon.png` (full monogram, 180px, 22% corners). Next serves all three from the file convention. |
 | Old PNGs | `public/brand/` | Archived in `docs/brand/archive/2026-12-raster/` |
 | Tokens | Unchanged | Comments only: nav navy is MHG Navy; gold lives only in the mark |
 
@@ -45,14 +45,14 @@ The 800px wordmark PNG was traced at 8×, then rebuilt rather than kept as a tra
 | `mhg-monogram-mono-navy.svg`, `-mono-white.svg`, `-mono-black.svg` | One-colour uses. |
 | `mhg-lockup-stacked.svg` (+ `-reversed`, `-mono-*`) | Monogram over MAZ HOTELS GROUP. Login. |
 | `mhg-app-icon.svg`, `app-icon-512.png`, `app-icon-1024.png` | Navy tile, 22% corners, mark 72% of the width. |
-| `mhg-favicon.svg`, `favicon-16/32/48.png` | Navy tile, 18% corners, mark 84% of the width. |
+| `mhg-favicon.svg`, `favicon-16/32/48.png` | Small-size mark (Maz, 2026-12-17): the monogram's serif M alone, thickened, with a heavy gold arc and a wide channel, on a navy tile with 18% corners. The full MHG was unreadable at tab size. |
 | `apple-touch-icon-180.png` | Home-screen icon. |
 
 ## Rules (guide pages 4 to 8)
 
 - **Clear space** is half the cap height (50u) on every side.
 - **Minimum size:** monogram 24px tall (8mm print); stacked lockup 64px tall (22mm). Below
-  24px, use the icon: the channel round the arc fills in.
+  24px, use the small-size mark (serif M + arc): the channel round the arc fills in.
 - **Gold is only the arc.** `gold-500` on navy (7.0:1), `gold-600` on white (3.1:1). Never text,
   never letters, never a status. Gold text, if ever needed, is `gold-800`.
 - **Three lockups only:** monogram, stacked lockup, nav header (reversed monogram 30px with
@@ -83,6 +83,5 @@ the parent company's colour, so the Console keeps it, but only inside the mark.
 
 - Dark theme for the Console.
 - Pantone and CMYK values for print. The guide gives screen values only.
-- A simplified mark for 16px: the favicon is the full monogram on a tile, legible from 32px.
 - The lookbook is also on claude.ai (owner-only until shared):
   https://claude.ai/artifact/UgYTc753v3iDyokoZy7ctZ
