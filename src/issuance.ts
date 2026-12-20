@@ -1,4 +1,4 @@
-import { MHG_CONFIG, deriveCode, issueCode, rebrand } from '@mcx/inn-code';
+import { deriveCode, issueCode, rebrand } from '@mcx/inn-code';
 import type { DeriveResult, EngineDeps, IssueRequest, IssueResult, PropertyStatus } from '@mcx/inn-code';
 
 import { prisma } from './db.ts';
@@ -8,6 +8,7 @@ import { deriveOverride, issueOverride, normalizeOverride, type CodeOverride } f
 import { assertReadyToOpen } from './orgs/orgs.ts';
 import { PrismaRegistry, type PrismaLike } from './registry/prisma.ts';
 import { checkSetup, type ShellSetup } from './setup.ts';
+import { MHG_CONFIG } from './brand-table.ts';
 import { publish } from './shell/publish.ts';
 
 /**

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { MHG_BRANDS } from '@mcx/inn-code';
 
+import { MHG_BRANDS } from '../../../../../brand-table.ts';
 import { prisma } from '../../../../../db.ts';
 import { SHELL_CONTRACT, SIGNATURE_HEADER, verifyBody } from '../../../../../shell/contract.ts';
 

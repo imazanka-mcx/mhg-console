@@ -281,6 +281,12 @@ rule group sliced by chain, and bumps each property's shell with reason `backfil
 both subscribers pick up `MHG` on the next delivery. InspiredREV's brand mirror
 follows on its next pull.
 
+v1.2.0 never reached GitHub, so the lockfile kept resolving the engine to v1.1.0
+(chain `MAZ`) and codes issued after the rename were stamped `MAZ` again (XDEMO,
+2026-12-20). Since then the console issues against `src/brand-table.ts`, which takes
+the engine's brand table and pins the chain to `MHG`, so the label no longer depends
+on which engine version is installed.
+
 ### 1.6 What the registry does not own
 
 **OpsCore is a standalone program with its own identity, not part of this platform.** It
