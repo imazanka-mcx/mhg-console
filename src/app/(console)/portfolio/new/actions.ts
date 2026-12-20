@@ -4,7 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
 import { requirePermission } from '../../../../auth/actor.ts';
-import { issueProperty, proposeCode } from '../../../../issuance.ts';
+import {
+  issueProperty,
+  issuePropertyWithOverride,
+  proposeCode,
+  proposeOverride,
+} from '../../../../issuance.ts';
+import type { CodeOverride } from '../../../../override.ts';
 import { checkSetup, type ShellSetup } from '../../../../setup.ts';
 import type { IssueRequest, TraceStep } from '@mcx/inn-code';
 
@@ -35,13 +41,27 @@ const Input = z.object({
   timezone: z.string().trim().min(1, 'Pick a timezone'),
   currency: z.string().trim().default('USD'),
   expectedOpenDate: z.string().trim().default(''),
+  // Corporate's override of the derived code (override.ts). Blank means use
+  // the formula. Needs standards.manage, and a reason for the audit log.
+  codeOverride: z.string().trim().max(5).default(''),
+  overrideReason: z.string().trim().max(200).default(''),
 });
 
 export type ProposeState =
   | { kind: 'idle' }
   | { kind: 'invalid'; errors: Record<string, string> }
   | { kind: 'refused'; rule: string; message: string; trace: TraceStep[] }
-  | { kind: 'proposed'; code: string; trace: TraceStep[]; input: IssueRequest; setup: ShellSetup };
+  | {
+      kind: 'proposed';
+      code: string;
+      trace: TraceStep[];
+      input: IssueRequest;
+      setup: ShellSetup;
+      /** Set when the code is Corporate's override, not the formula's. */
+      override: CodeOverride | null;
+      /** What the formula would have proposed, shown beside an override. */
+      derived: string | null;
+    };
 
 export type IssueState =
   | { kind: 'idle' }
@@ -73,7 +93,22 @@ function read(form: FormData) {
     timezone: form.get('timezone') ?? '',
     currency: form.get('currency') ?? 'USD',
     expectedOpenDate: form.get('expectedOpenDate') ?? '',
+    codeOverride: form.get('codeOverride') ?? '',
+    overrideReason: form.get('overrideReason') ?? '',
   });
+}
+
+function toOverride(parsed: z.infer<typeof Input>): CodeOverride | null {
+  return parsed.codeOverride ? { code: parsed.codeOverride, reason: parsed.overrideReason } : null;
+}
+
+async function mayOverride(): Promise<boolean> {
+  try {
+    await requirePermission('standards.manage');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function toSetup(parsed: z.infer<typeof Input>): ShellSetup {
@@ -100,7 +135,17 @@ export async function proposeAction(_prev: ProposeState, form: FormData): Promis
   if (!setup.ok) return { kind: 'invalid', errors: setup.errors as Record<string, string> };
 
   const input = toRequest(parsed.data);
-  const result = await proposeCode(input);
+  const override = toOverride(parsed.data);
+  if (override) {
+    if (!(await mayOverride())) {
+      return { kind: 'invalid', errors: { codeOverride: 'Only Corporate standards owners can override a code.' } };
+    }
+    if (!override.reason) {
+      return { kind: 'invalid', errors: { overrideReason: 'Say why. The reason goes in the audit log.' } };
+    }
+  }
+  const derived = await proposeCode(input);
+  const result = override ? await proposeOverride(input, override) : derived;
   if (!result.ok) {
     return {
       kind: 'refused',
@@ -115,18 +160,25 @@ export async function proposeAction(_prev: ProposeState, form: FormData): Promis
     trace: result.candidate.trace,
     input,
     setup: toSetup(parsed.data),
+    override,
+    derived: override && derived.ok ? derived.candidate.code : null,
   };
 }
 
 export async function issueAction(_prev: IssueState, form: FormData): Promise<IssueState> {
+  let actorId: string;
   try {
-    await requirePermission('property.issue');
+    actorId = (await requirePermission('property.issue')).id;
   } catch {
     return { kind: 'refused', rule: 'access', message: 'You are not permitted to issue inn codes.' };
   }
   const parsed = read(form);
   if (!parsed.success) {
     return { kind: 'refused', rule: 'G4', message: 'The form no longer validates — start again.' };
+  }
+  const override = toOverride(parsed.data);
+  if (override && !(await mayOverride())) {
+    return { kind: 'refused', rule: 'access', message: 'Only Corporate standards owners can override a code.' };
   }
 
   // Deliberately re-derived rather than trusting the proposed code from the
@@ -136,7 +188,9 @@ export async function issueAction(_prev: IssueState, form: FormData): Promise<Is
   // itself is gone (M7).
   let result;
   try {
-    result = await issueProperty(toRequest(parsed.data), toSetup(parsed.data));
+    result = override
+      ? await issuePropertyWithOverride(toRequest(parsed.data), override, toSetup(parsed.data), actorId)
+      : await issueProperty(toRequest(parsed.data), toSetup(parsed.data));
   } catch (err) {
     return { kind: 'refused', rule: 'setup', message: err instanceof Error ? err.message : String(err) };
   }

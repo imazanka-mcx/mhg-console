@@ -45,19 +45,28 @@ function Trace({ steps }: { steps: { rule: string; detail: string }[] }) {
 }
 
 /** "+ New property" — propose and claim in a dialog, like the other "+ New" buttons. */
-export function NewPropertyButton({ brands }: { brands: { code: string; name: string }[] }) {
+export function NewPropertyButton({
+  brands,
+  canOverride = false,
+}: {
+  brands: { code: string; name: string }[];
+  /** standards.manage — may replace the derived code with one Corporate assigns. */
+  canOverride?: boolean;
+}) {
   return (
     <ModalButton label="+ New property" labelledBy="new-property-title">
-      {(close) => <NewPropertyForm brands={brands} onClose={close} />}
+      {(close) => <NewPropertyForm brands={brands} canOverride={canOverride} onClose={close} />}
     </ModalButton>
   );
 }
 
 function NewPropertyForm({
   brands,
+  canOverride,
   onClose,
 }: {
   brands: { code: string; name: string }[];
+  canOverride: boolean;
   onClose: () => void;
 }) {
   const [proposal, propose] = useFormState<ProposeState, FormData>(proposeAction, { kind: 'idle' });
@@ -232,6 +241,54 @@ function NewPropertyForm({
           </div>
         </div>
 
+        {canOverride ? (
+          <div className="border-t border-slate-100 pt-5">
+            <p className="mb-3 text-xs text-slate-600">
+              Override the proposed code only when the formula can&apos;t give the code you need,
+              such as a demo property. Leave it blank to use the derived code. The first three
+              letters claim a market code for this city for good, and the override and reason are
+              logged.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div>
+                <label className={LABEL} htmlFor="codeOverride">
+                  Inn code override
+                </label>
+                <input
+                  id="codeOverride"
+                  name="codeOverride"
+                  maxLength={5}
+                  placeholder="XDEMO"
+                  autoComplete="off"
+                  className={`${INPUT} font-mono uppercase`}
+                />
+                {errors['codeOverride'] ? (
+                  <p className="mt-1 text-xs text-danger-600">{errors['codeOverride']}</p>
+                ) : (
+                  <p className="mt-1 text-xs text-slate-500">Five characters, still checked.</p>
+                )}
+              </div>
+              <div className="sm:col-span-2">
+                <label className={LABEL} htmlFor="overrideReason">
+                  Reason
+                </label>
+                <input
+                  id="overrideReason"
+                  name="overrideReason"
+                  maxLength={200}
+                  placeholder="Demo property with fake data"
+                  className={INPUT}
+                />
+                {errors['overrideReason'] ? (
+                  <p className="mt-1 text-xs text-danger-600">{errors['overrideReason']}</p>
+                ) : (
+                  <p className="mt-1 text-xs text-slate-500">Required with an override.</p>
+                )}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         <div className="flex items-center justify-end gap-3 pt-1">
           <span className="mr-auto text-xs text-slate-500">Reads the registry. Writes nothing.</span>
           <button type="button" onClick={onClose} className={SECONDARY}>
@@ -260,6 +317,19 @@ function NewPropertyForm({
             </span>
             <span className="text-xs text-slate-500">nothing has been written yet</span>
           </div>
+          {proposal.override ? (
+            <p className="mt-2 text-xs text-slate-600">
+              Corporate override.{' '}
+              {proposal.derived ? (
+                <>
+                  The formula would have proposed{' '}
+                  <span className="font-mono font-semibold">{proposal.derived}</span>.
+                </>
+              ) : (
+                'The formula could not propose a code for these inputs.'
+              )}
+            </p>
+          ) : null}
 
           <p className="mt-4 text-xs font-medium text-slate-500">
             How it got there
@@ -269,7 +339,13 @@ function NewPropertyForm({
           <form action={confirm} className="mt-6 border-t border-slate-100 pt-5">
             {/* Replays the same inputs the proposal was derived from — the
                 action re-derives rather than trusting the code shown above. */}
-            {Object.entries({ ...proposal.input, ...proposal.setup }).map(([k, v]) =>
+            {Object.entries({
+              ...proposal.input,
+              ...proposal.setup,
+              ...(proposal.override
+                ? { codeOverride: proposal.override.code, overrideReason: proposal.override.reason }
+                : {}),
+            }).map(([k, v]) =>
               v === undefined ? null : <input key={k} type="hidden" name={k} value={String(v)} />,
             )}
             <p className="mb-3 text-sm text-slate-600">

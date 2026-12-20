@@ -37,7 +37,7 @@ export default async function PortfolioPage() {
             Every inn code ever issued. Retired codes stay listed because they can never be reissued.
           </p>
         </div>
-        <NewPropertyButton brands={brands} />
+        <NewPropertyButton brands={brands} canOverride={held.has('standards.manage')} />
       </div>
 
       {codes.length === 0 ? (
