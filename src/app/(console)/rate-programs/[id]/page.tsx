@@ -32,7 +32,9 @@ export default async function RateProgramPage({ params }: { params: { id: string
       </div>
     );
   }
-  const { program: p, enrollments } = detail.data;
+  const p = detail.data.program;
+  // Hotels are listed by code, not name, like the rest of the console.
+  const enrollments = [...detail.data.enrollments].sort((a, b) => a.propCode.localeCompare(b.propCode));
 
   return (
     <div className="space-y-6">
