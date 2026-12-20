@@ -22,6 +22,9 @@ export default async function StandUpPage({ searchParams }: { searchParams: { ok
 
   const reply = await callConsumer<StandUpOverview>('inspire', ADMIN_OPS.standUpList, actor);
   const today = new Date().toISOString().slice(0, 10);
+  // Hotels are listed by code, not name, like the rest of the console.
+  const awaiting = reply.ok ? [...reply.data.awaiting].sort((a, b) => a.innCode.localeCompare(b.innCode)) : [];
+  const built = reply.ok ? [...reply.data.built].sort((a, b) => a.code.localeCompare(b.code)) : [];
 
   return (
     <div className="space-y-8">
@@ -42,8 +45,8 @@ export default async function StandUpPage({ searchParams }: { searchParams: { ok
       ) : (
         <>
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Waiting to be built ({reply.data.awaiting.length})</h2>
-            {reply.data.awaiting.length === 0 ? (
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Waiting to be built ({awaiting.length})</h2>
+            {awaiting.length === 0 ? (
               <p className="rounded-lg bg-white p-5 text-sm text-slate-600 shadow-sm">
                 Every issued hotel is built. A newly issued code shows here once it reaches Inspire.
               </p>
@@ -51,7 +54,7 @@ export default async function StandUpPage({ searchParams }: { searchParams: { ok
               <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
                 <table className="w-full text-sm">
                   <tbody className="divide-y divide-slate-100">
-                    {reply.data.awaiting.map((h) => (
+                    {awaiting.map((h) => (
                       <tr key={h.propertyId}>
                         <td className="px-4 py-2 font-mono font-medium">{h.innCode}</td>
                         <td className="px-4 py-2">{h.name}</td>
@@ -71,7 +74,7 @@ export default async function StandUpPage({ searchParams }: { searchParams: { ok
           </section>
 
           <section>
-            <h2 className="mb-3 text-sm font-semibold text-slate-900">Built in Inspire ({reply.data.built.length})</h2>
+            <h2 className="mb-3 text-sm font-semibold text-slate-900">Built in Inspire ({built.length})</h2>
             <div className="overflow-x-auto rounded-lg bg-white shadow-sm">
               <table className="w-full text-sm">
                 <thead className="border-b border-slate-200 text-left text-xs text-slate-500">
@@ -84,7 +87,7 @@ export default async function StandUpPage({ searchParams }: { searchParams: { ok
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {reply.data.built.map((b) => (
+                  {built.map((b) => (
                     <tr key={b.code}>
                       <td className="px-4 py-2 font-mono font-medium">
                         {b.propertyId ? (
