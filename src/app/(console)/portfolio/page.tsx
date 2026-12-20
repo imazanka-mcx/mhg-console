@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { MHG_BRANDS } from '@mcx/inn-code';
 
 import { permissionsAt } from '../../../auth/access.ts';
 import { currentActor } from '../../../auth/actor.ts';
+import { MHG_BRANDS } from '../../../brand-table.ts';
 import { registryFor } from '../../../issuance.ts';
 import { NewPropertyButton } from './new/new-property-form.tsx';
 
