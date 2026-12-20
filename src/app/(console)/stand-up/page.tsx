@@ -6,7 +6,8 @@ import { currentActor } from '../../../auth/actor.ts';
 import { callConsumer } from '../../../corporate/call.ts';
 import { ADMIN_OPS, type StandUpOverview } from '../../../corporate/contract.ts';
 import { Unreachable } from '../room-types/tabs.tsx';
-import { StandUpButton } from './forms.tsx';
+import { listSubscribers } from '../../../shell/publish.ts';
+import { CatchUpInspire, StandUpButton } from './forms.tsx';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,7 +21,13 @@ export default async function StandUpPage({ searchParams }: { searchParams: { ok
   const held = actor ? await permissionsAt(actor.id) : new Set<string>();
   if (!actor || !held.has('property.standup')) notFound();
 
-  const reply = await callConsumer<StandUpOverview>('inspire', ADMIN_OPS.standUpList, actor);
+  const [reply, stream] = await Promise.all([
+    callConsumer<StandUpOverview>('inspire', ADMIN_OPS.standUpList, actor),
+    listSubscribers(),
+  ]);
+  // A newly issued hotel only waits here once its shell reached Inspire.
+  const inspire = stream.subs.find((s) => s.name === 'inspire' && s.active);
+  const behind = inspire && inspire.cursor < stream.head ? stream.head - inspire.cursor : 0;
   const today = new Date().toISOString().slice(0, 10);
 
   return (
@@ -34,6 +41,17 @@ export default async function StandUpPage({ searchParams }: { searchParams: { ok
         </div>
         {reply.ok ? <StandUpButton today={today} /> : null}
       </div>
+
+      {behind && inspire ? (
+        <div className="space-y-3 rounded-lg bg-warning-50 p-4 text-sm text-warning-800">
+          <p>
+            Inspire hasn’t received the latest {behind === 1 ? 'registry change' : `${behind} registry changes`}, so a
+            newly issued hotel may be missing from the list below.
+            {inspire.lastError ? ` Last try: ${inspire.lastError.trim().split('\n').filter(Boolean).pop()}` : ''}
+          </p>
+          <CatchUpInspire />
+        </div>
+      ) : null}
 
       {searchParams.ok ? <p className="rounded-lg bg-success-50 p-4 text-sm text-success-700">{searchParams.ok}</p> : null}
 

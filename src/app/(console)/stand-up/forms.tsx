@@ -4,7 +4,7 @@ import { useFormState, useFormStatus } from 'react-dom';
 
 import type { StandUpOverview } from '../../../corporate/contract.ts';
 import { ModalButton, ModalHeader, SECONDARY } from '../modal-button.tsx';
-import { standUpAction, type StandUpState } from './actions.ts';
+import { catchUpInspireAction, standUpAction, type StandUpState } from './actions.ts';
 
 const INPUT =
   'w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500';
@@ -126,5 +126,19 @@ function StandUpForm({ id, hotel, today, close }: { id: string; hotel?: Hotel | 
         </form>
       )}
     </div>
+  );
+}
+
+/** Push the registry's pending changes down to Inspire now. */
+export function CatchUpInspire() {
+  const [state, action] = useFormState<StandUpState, FormData>(catchUpInspireAction, {});
+  return (
+    <form action={action} className="flex flex-wrap items-center gap-3">
+      <button type="submit" className={PRIMARY}>
+        <Pending idle="Send to Inspire now" busy="Sending…" />
+      </button>
+      {state.error ? <span className="text-sm text-danger-700">{state.error}</span> : null}
+      {state.ok ? <span className="text-sm text-success-700">{state.ok}</span> : null}
+    </form>
   );
 }

@@ -118,6 +118,48 @@ export interface DeliveryResult {
   error?: string;
 }
 
+const RETRY_PAUSE_MS = 3_000;
+
+export interface Attempt {
+  ack: ShellAck | null;
+  error: string;
+}
+
+/** One signed POST of a batch. Never throws. */
+async function post(name: string, url: string, secret: string, body: string): Promise<Attempt> {
+  try {
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', [SIGNATURE_HEADER]: signBody(secret, body) },
+      body,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      cache: 'no-store',
+    });
+    const parsed = (await res.json().catch(() => null)) as ShellAck | { error?: string } | null;
+    if (parsed && 'appliedThrough' in parsed && Number.isInteger(parsed.appliedThrough)) {
+      return { ack: parsed, error: parsed.ok ? '' : (parsed.error ?? `${name} applied only part of the batch.`) };
+    }
+    return { ack: null, error: (parsed as { error?: string } | null)?.error ?? `${name} answered HTTP ${res.status}.` };
+  } catch (err) {
+    // Node's fetch says only "fetch failed"; the useful part is the cause.
+    const cause = err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : '';
+    return { ack: null, error: err instanceof Error ? `Could not reach ${name}: ${err.message}${cause}` : `Could not reach ${name}.` };
+  }
+}
+
+/**
+ * Run `attempt`; if it fails without the consumer applying anything past
+ * `after`, wait `pauseMs` and run it once more. A partial ack is progress, so
+ * it is kept as is and the next delivery carries on from it. (A consumer whose
+ * database is down answers with an ack at `after`, so that counts as nothing.)
+ */
+export async function withOneRetry(attempt: () => Promise<Attempt>, after: number, pauseMs: number): Promise<Attempt> {
+  const first = await attempt();
+  if (!first.error || (first.ack && first.ack.appliedThrough > after)) return first;
+  await new Promise((r) => setTimeout(r, pauseMs));
+  return attempt();
+}
+
 /** The highest seq in the stream; 0 when empty. */
 export async function streamHead(): Promise<number> {
   const top = await prisma.shellEvent.findFirst({ orderBy: { seq: 'desc' }, select: { seq: true } });
@@ -160,29 +202,11 @@ export async function deliver(name: string): Promise<DeliveryResult> {
     };
 
     const attemptAt = new Date();
-    let ack: ShellAck | null = null;
-    let error = '';
-    try {
-      const body = JSON.stringify(batch);
-      const res = await fetch(sub.url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', [SIGNATURE_HEADER]: signBody(sub.secret, body) },
-        body,
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-        cache: 'no-store',
-      });
-      const parsed = (await res.json().catch(() => null)) as ShellAck | { error?: string } | null;
-      if (parsed && 'appliedThrough' in parsed && Number.isInteger(parsed.appliedThrough)) {
-        ack = parsed;
-        if (!parsed.ok) error = parsed.error ?? `${sub.name} applied only part of the batch.`;
-      } else {
-        error = (parsed as { error?: string } | null)?.error ?? `${sub.name} answered HTTP ${res.status}.`;
-      }
-    } catch (err) {
-      // Node's fetch says only "fetch failed"; the useful part is the cause.
-      const cause = err instanceof Error && err.cause instanceof Error ? ` (${err.cause.message})` : '';
-      error = err instanceof Error ? `Could not reach ${sub.name}: ${err.message}${cause}` : `Could not reach ${sub.name}.`;
-    }
+    const body = JSON.stringify(batch);
+    // One retry after a pause: a consumer whose serverless database was
+    // asleep usually answers "can't reach database server" once and is fine
+    // seconds later. Without it a new hotel waits for the daily cron.
+    const { ack, error } = await withOneRetry(() => post(sub.name, sub.url, sub.secret, body), cursor, RETRY_PAUSE_MS);
 
     // Never move a cursor backwards, and never past what this batch covered —
     // an ack claiming more than it was sent is a consumer bug, not progress.
