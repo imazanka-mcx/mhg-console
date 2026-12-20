@@ -115,6 +115,16 @@ create, not a weaker one. `ConflictError` → re-derive → retry already exists
 The New Property flow takes name / city / state / brand / submarket, shows the proposed
 code with the rule trace that produced it (`M2 · B1`, `M2 → M5`), and issues on confirm —
 or on a logged override. `deriveCode` can ship as a read-only "propose a code" preview.
+
+**The logged override (built 2026-12-19).** Holders of `standards.manage` can type the
+whole five-character code instead of taking the derived one, with a required reason
+(`src/override.ts`). It exists for codes the formula cannot build, such as the demo
+property `XDEMO`, which has no `MO` flag. Only the derivation is skipped: G4, G7, B1 (the
+property still flies BC or LX), G3 and M7 all apply, the first three letters claim a
+market code with source `override`, and the claim goes through the same atomic
+`registry.claim`. A lost race is a refusal, not a retry. Each one writes a
+`property.code_override` audit event with the reason and the code the formula would have
+given.
 Only this app issues.
 
 ### 1.3 The shell contract

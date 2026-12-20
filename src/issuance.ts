@@ -4,6 +4,7 @@ import type { DeriveResult, EngineDeps, IssueRequest, IssueResult, PropertyStatu
 import { prisma } from './db.ts';
 import { materializeAll } from './groups/groups.ts';
 import { checkTransition, type Transition } from './lifecycle.ts';
+import { deriveOverride, issueOverride, normalizeOverride, type CodeOverride } from './override.ts';
 import { assertReadyToOpen } from './orgs/orgs.ts';
 import { PrismaRegistry, type PrismaLike } from './registry/prisma.ts';
 import { checkSetup, type ShellSetup } from './setup.ts';
@@ -49,6 +50,18 @@ export function proposeCode(
 }
 
 /**
+ * Propose a Corporate-assigned code in place of the derived one (override.ts).
+ * Writes nothing, like proposeCode.
+ */
+export function proposeOverride(
+  req: IssueRequest,
+  override: CodeOverride,
+  client: typeof prisma = prisma,
+): Promise<DeriveResult> {
+  return deriveOverride(engineFor(client), req, override);
+}
+
+/**
  * Re-materialize the rule groups after the portfolio changes.
  *
  * A new Hampton has to land in the Hampton group without anybody remembering to
@@ -86,11 +99,56 @@ export async function issueProperty(
   const result = await issueCode(engineFor(client), req);
   if (!result.ok) return result;
 
-  if (Object.keys(checked.value).length) {
-    await client.property.update({ where: { id: result.record.propertyId }, data: checked.value });
+  await afterIssue(result.record.propertyId, checked.value, client);
+  return result;
+}
+
+/** What every issuance does once the code is claimed: shell fields, groups, the shell stream. */
+async function afterIssue(
+  propertyId: string,
+  setup: Partial<ShellSetup>,
+  client: typeof prisma,
+): Promise<void> {
+  if (Object.keys(setup).length) {
+    await client.property.update({ where: { id: propertyId }, data: setup });
   }
   await syncGroupsQuietly();
-  await publish([result.record.propertyId], 'issued');
+  await publish([propertyId], 'issued');
+}
+
+/**
+ * Issue a Corporate-assigned code instead of the derived one — the "logged
+ * override" of docs/01 §1.2. Same claim, same follow-through as issueProperty;
+ * the difference is that the operator's code and reason are audited, next to
+ * the code the formula would have given, so the ledger still explains itself.
+ */
+export async function issuePropertyWithOverride(
+  req: IssueRequest,
+  override: CodeOverride,
+  setup: Partial<ShellSetup>,
+  actorId: string | null,
+  client: typeof prisma = prisma,
+): Promise<IssueResult> {
+  const checked = checkSetup(setup);
+  if (!checked.ok) throw new Error(Object.values(checked.errors).join(' '));
+
+  const formula = await deriveCode(engineFor(client), req);
+  const result = await issueOverride(engineFor(client), req, override);
+  if (!result.ok) return result;
+
+  await client.auditEvent.create({
+    data: {
+      actorId,
+      action: 'property.code_override',
+      subject: result.record.code,
+      detail: {
+        code: normalizeOverride(override.code),
+        reason: override.reason.trim(),
+        derived: formula.ok ? formula.candidate.code : null,
+      },
+    },
+  });
+  await afterIssue(result.record.propertyId, checked.value, client);
   return result;
 }
 
